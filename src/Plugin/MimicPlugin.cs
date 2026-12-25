@@ -15,6 +15,7 @@ public sealed class MimicPlugin : TerrariaPlugin
     private SpeciesRegistry? _species;
     private TransformationManager? _transformations;
     private GelatinousMovementController? _slimeMovement;
+    private SlimeCombatController? _slimeCombat;
 
     public override string Name => "Mimic";
     public override string Author => "Shajs23224224";
@@ -37,7 +38,8 @@ public sealed class MimicPlugin : TerrariaPlugin
 
         _transformations = new TransformationManager(_species, new DeferredVisualAdapter());
         _slimeMovement = new GelatinousMovementController();
-        var handler = new MimicCommand(_species, _transformations);
+        _slimeCombat = new SlimeCombatController();
+        var handler = new MimicCommand(_species, _transformations, _slimeCombat);
         _command = new Command("mimic.use", handler.Handle, "mimic");
         Commands.ChatCommands.Add(_command);
 
@@ -49,10 +51,12 @@ public sealed class MimicPlugin : TerrariaPlugin
 
     private void OnGameUpdate(EventArgs args)
     {
-        if (_transformations is null || _slimeMovement is null)
+        if (_transformations is null || _slimeMovement is null || _slimeCombat is null)
             return;
 
-        _slimeMovement.Update(_transformations.ActiveSessions);
+        IReadOnlyCollection<TransformationSession> sessions = _transformations.ActiveSessions;
+        _slimeMovement.Update(sessions);
+        _slimeCombat.Update(sessions);
     }
 
     protected override void Dispose(bool disposing)
@@ -65,9 +69,11 @@ public sealed class MimicPlugin : TerrariaPlugin
                 Commands.ChatCommands.Remove(_command);
 
             _slimeMovement?.Clear();
+            _slimeCombat?.Clear();
             _transformations?.ClearAll();
             _command = null;
             _slimeMovement = null;
+            _slimeCombat = null;
             _transformations = null;
             _species = null;
         }
