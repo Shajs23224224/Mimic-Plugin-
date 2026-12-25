@@ -15,7 +15,7 @@ public sealed class DeferredVisualAdapter : ITransformationVisualAdapter
     private const int VanityBodySlot = 11;
     private const int VanityLegsSlot = 12;
 
-    private sealed record VanitySnapshot(Item Head, Item Body, Item Legs);
+    private sealed record VanitySnapshot(Item Head, Item Body, Item Legs, Item HeadDye, Item BodyDye, Item LegsDye);
     private readonly Dictionary<int, VanitySnapshot> _outfits = new();
 
     public bool IsReady => true;
@@ -44,7 +44,10 @@ public sealed class DeferredVisualAdapter : ITransformationVisualAdapter
         _outfits.Add(player.whoAmI, new VanitySnapshot(
             player.armor[VanityHeadSlot].Clone(),
             player.armor[VanityBodySlot].Clone(),
-            player.armor[VanityLegsSlot].Clone()));
+            player.armor[VanityLegsSlot].Clone(),
+            player.dye[0].Clone(),
+            player.dye[1].Clone(),
+            player.dye[2].Clone()));
 
         ApplyLockedOutfit(player);
         return true;
@@ -83,10 +86,14 @@ public sealed class DeferredVisualAdapter : ITransformationVisualAdapter
         player.armor[VanityHeadSlot] = original.Head.Clone();
         player.armor[VanityBodySlot] = original.Body.Clone();
         player.armor[VanityLegsSlot] = original.Legs.Clone();
+        player.dye[0] = original.HeadDye.Clone();
+        player.dye[1] = original.BodyDye.Clone();
+        player.dye[2] = original.LegsDye.Clone();
 
         SyncEquipment(player, VanityHeadSlot);
         SyncEquipment(player, VanityBodySlot);
         SyncEquipment(player, VanityLegsSlot);
+        SyncPlayer(player);
     }
 
     private static void ApplyLockedOutfit(Player player)
@@ -94,6 +101,9 @@ public sealed class DeferredVisualAdapter : ITransformationVisualAdapter
         SetVanityItem(player, VanityHeadSlot, ItemID.KingSlimeMask);
         SetVanityItem(player, VanityBodySlot, ItemID.SpectreRobe);
         SetVanityItem(player, VanityLegsSlot, ItemID.SpectrePants);
+        SetDye(player, 1, ItemID.GelDye);
+        SetDye(player, 2, ItemID.GelDye);
+        SyncPlayer(player);
     }
 
     private static void SetVanityItem(Player player, int slot, int itemType)
@@ -105,6 +115,21 @@ public sealed class DeferredVisualAdapter : ITransformationVisualAdapter
         current.SetDefaults(itemType);
         current.stack = 1;
         SyncEquipment(player, slot);
+    }
+
+    private static void SetDye(Player player, int slot, int dyeType)
+    {
+        Item current = player.dye[slot];
+        if (current.type == dyeType && current.stack > 0)
+            return;
+
+        current.SetDefaults(dyeType);
+        current.stack = 1;
+    }
+
+    private static void SyncPlayer(Player player)
+    {
+        NetMessage.SendData(MessageID.SyncPlayer, -1, -1, null, player.whoAmI);
     }
 
     private static void SyncEquipment(Player player, int slot)
