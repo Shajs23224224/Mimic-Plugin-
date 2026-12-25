@@ -36,7 +36,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         _transformations = new TransformationManager(_species, new DeferredVisualAdapter());
         var handler = new MimicCommand(_species, _transformations);
         _command = new Command("mimic.use", handler.Handle, "mimic");
-        Commands.ChatCommands.Add(_command);
+        global::TShockAPI.Commands.ChatCommands.Add(_command);
 
         TShock.Log.ConsoleInfo("[Mimic] Núcleo cargado. Especies registradas: {0}. Adaptador visual: pendiente de validación.",
             _species.All.Count);
@@ -47,7 +47,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         if (disposing)
         {
             if (_command is not null)
-                Commands.ChatCommands.Remove(_command);
+                global::TShockAPI.Commands.ChatCommands.Remove(_command);
 
             _transformations?.ClearAll();
             _command = null;
