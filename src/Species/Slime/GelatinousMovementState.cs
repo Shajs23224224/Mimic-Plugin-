@@ -4,6 +4,7 @@ namespace Mimic.Species.Slime;
 public sealed class GelatinousMovementState
 {
     public bool JumpWasHeld { get; set; }
+    public bool WasGrounded { get; set; }
     public int JumpCooldownTicks { get; set; }
     public int LandingTicks { get; set; }
     public float Squash { get; set; }
