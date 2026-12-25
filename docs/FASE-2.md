@@ -32,3 +32,8 @@ El adaptador visual de Fase 1 continúa diferido. Por ello, el comando de transf
 ## Criterio de aceptación
 
 La fase no se considera cerrada hasta que la compilación y las pruebas en servidor dedicado demuestren movimiento estable, restauración de flags y ausencia de estados residuales tras revertir, morir o desconectarse.
+
+
+## Evento de aterrizaje para combate
+
+El controlador detecta la transición de aire a suelo una sola vez por aterrizaje y emite el evento que consume el combate autónomo del Slime. El impacto gelatinoso se ejecuta desde ese evento, no desde un comando. La integración queda sujeta a pruebas de movimiento y sincronización en servidor dedicado.
