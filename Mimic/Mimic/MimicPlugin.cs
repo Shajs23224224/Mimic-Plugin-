@@ -446,7 +446,7 @@ public sealed class MimicPlugin : TerrariaPlugin
 
         // Rebote de servidor: sólo ante contacto vertical descendente con suelo.
         if (estado.ReboteHabilitado && _tick >= estado.ProximoRebote
-            && p.collideY && p.velocity.Y == 0f && p.oldVelocity.Y >= 2.0f)
+            && EstaEnSuelo(p) && p.velocity.Y == 0f && p.oldVelocity.Y >= 2.0f)
         {
             float fuerza = variante is "king" or "queen" ? 8.8f : variante == "pinky" ? 8.0f : 7.2f;
             p.velocity.Y = -fuerza;
@@ -466,7 +466,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         }
 
         if (variante is "spiked_jungle" or "spiked_ice" or "spiked_cave"
-            && p.collideY && p.velocity.Y == 0f)
+            && EstaEnSuelo(p) && p.velocity.Y == 0f)
             EstablecerNoRetroceso(p, true);
 
         ActualizarSlimeMinions(estado, p);
@@ -586,6 +586,13 @@ public sealed class MimicPlugin : TerrariaPlugin
         jugador.SendInfoMessage($"Habilidad Slime {(slot == 1 ? "principal" : "secundaria")} activada.");
     }
 
+    private static bool EstaEnSuelo(Player p)
+    {
+        // En Terraria 1.4.5 Player no expone collideY; se consulta el tile bajo los pies.
+        Vector2 debajo = p.position + new Vector2(0f, 1f);
+        return Collision.SolidCollision(debajo, p.width, p.height);
+    }
+
     private static void DashSlime(Player p, float fuerza)
     {
         Vector2 destino = p.position + new Vector2(p.direction * 64f, 0f);
@@ -608,7 +615,7 @@ public sealed class MimicPlugin : TerrariaPlugin
     private static void DispararSlime(Player p, string nombre, Vector2 velocidad, int dano)
     {
         int tipo = ResolverId(typeof(ProjectileID), nombre, ProjectileID.WoodenArrowFriendly);
-        int index = Projectile.NewProjectile(p.GetSource_FromThis(), p.Center, velocidad,
+        int index = Projectile.NewProjectile(new EntitySource_Misc("MimicSlime"), p.Center, velocidad,
             tipo, dano, 2.0f, p.whoAmI);
         if (index >= 0 && index < Main.maxProjectiles)
         {
@@ -627,7 +634,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         {
             int x = (int)(p.Center.X + (i == 0 ? -28 : 28));
             int y = (int)(p.Center.Y - 20);
-            int idx = NPC.NewNPC(p.GetSource_FromThis(), x, y, NPCID.BabySlime);
+            int idx = NPC.NewNPC(new EntitySource_Misc("MimicSlime"), x, y, NPCID.BabySlime);
             if (idx < 0 || idx >= Main.maxNPCs) continue;
             NPC npc = Main.npc[idx];
             npc.friendly = true;
@@ -709,8 +716,8 @@ public sealed class MimicPlugin : TerrariaPlugin
         int dust = ResolverId(typeof(DustID), nombre, DustID.BlueTorch);
         for (int i = 0; i < cantidad; i++)
         {
-            float vx = Main.rand.NextFloat(-2.6f, 2.6f);
-            float vy = Main.rand.NextFloat(-2.8f, 1.8f);
+            float vx = Main.rand.Next(-26, 27) / 10f;
+            float vy = Main.rand.Next(-28, 19) / 10f;
             Dust.NewDust(p.position, p.width, p.height, dust, vx, vy, 80, default, 1.1f);
         }
     }
