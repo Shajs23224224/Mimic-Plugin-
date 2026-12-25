@@ -648,7 +648,7 @@ public sealed class MimicPlugin : TerrariaPlugin
     private static void DispararSlime(Player p, string nombre, Vector2 velocidad, int dano)
     {
         int tipo = ResolverId(typeof(ProjectileID), nombre, ProjectileID.WoodenArrowFriendly);
-        int index = Projectile.NewProjectile(new EntitySource_DebugCommand("MimicSlime"), p.Center, velocidad,
+        int index = Projectile.NewProjectile(new EntitySource_DebugCommand(), p.Center, velocidad,
             tipo, dano, 2.0f, p.whoAmI);
         if (index >= 0 && index < Main.maxProjectiles)
         {
@@ -667,7 +667,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         {
             int x = (int)(p.Center.X + (i == 0 ? -28 : 28));
             int y = (int)(p.Center.Y - 20);
-            int idx = NPC.NewNPC(new EntitySource_DebugCommand("MimicSlime"), x, y, NPCID.BabySlime);
+            int idx = NPC.NewNPC(new EntitySource_DebugCommand(), x, y, NPCID.BabySlime);
             if (idx < 0 || idx >= Main.maxNPCs) continue;
             NPC npc = Main.npc[idx];
             npc.friendly = true;
