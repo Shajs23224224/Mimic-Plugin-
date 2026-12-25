@@ -270,6 +270,18 @@ public sealed class MimicPlugin : TerrariaPlugin
     private static void AplicarRasgos(Player p, Mimico m)
     {
         if (m.VolatileGelatin) SetVolatileGelatin(p, true);
+        if (m.Vuelo) AplicarVuelo(p);
+    }
+
+    private static void AplicarVuelo(Player p)
+    {
+        // Wing slot 2 corresponde a Angel Wings en Terraria vanilla.
+        // Se activa tanto la lógica de vuelo como la representación visual.
+        const int wingSlotAngel = 2;
+        p.wingsLogic = wingSlotAngel;
+        p.wings = wingSlotAngel;
+        p.wingTimeMax = 180; // 3 segundos de vuelo por carga.
+        if (p.wingTime <= 0f) p.wingTime = p.wingTimeMax;
     }
 
     private static void LimpiarRasgos(Player p, Mimico m)
@@ -290,10 +302,11 @@ public sealed class MimicPlugin : TerrariaPlugin
     private void AlResetEffects(On.Terraria.Player.orig_ResetEffects orig, Player self)
     {
         orig(self);
-        if (self != null && self.whoAmI >= 0
-            && _estados.TryGetValue(self.whoAmI, out var estado)
-            && estado.Mimico.InmunidadSangrado)
+        if (self == null || self.whoAmI < 0 || !_estados.TryGetValue(self.whoAmI, out var estado)) return;
+        if (estado.Mimico.InmunidadSangrado)
             self.buffImmune[BuffID.Bleeding] = true;
+        if (estado.Mimico.Vuelo)
+            AplicarVuelo(self);
     }
 
     private double AlRecibirDano(On.Terraria.Player.orig_Hurt orig, Player self,
