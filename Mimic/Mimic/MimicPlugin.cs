@@ -290,7 +290,7 @@ public sealed class MimicPlugin : TerrariaPlugin
     private void AlAgregarBuff(On.Terraria.Player.orig_AddBuff orig, Player self, int type, int timeToAdd, bool quiet, bool foodHack)\n    {\n        if (type == BuffID.Bleeding && self != null && self.whoAmI >= 0\n            && _estados.TryGetValue(self.whoAmI, out var estado) && estado.Mimico.InmunidadSangrado)\n            return;\n        orig(self, type, timeToAdd, quiet, foodHack);\n    }\n\n    private double AlRecibirDano(On.Terraria.Player.orig_Hurt orig, Player self,
         PlayerDeathReason damageSource, int Damage, int hitDirection, bool pvp = false,
         bool quiet = false, int cooldownCounter = -1, bool dodgeable = true,
-        float armorPenetration = 0f, float scalingArmorPenetration = 0f, float knockback = 4.5f)
+        float armorPenetration = 0f, float knockback = 4.5f)
     {
         try
         {
@@ -302,7 +302,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         }
         catch (Exception ex) { TShock.Log.ConsoleError($"[Mimic] Error al evaluar inmunidad Slime: {ex.Message}"); }
         return orig(self, damageSource, Damage, hitDirection, pvp, quiet, cooldownCounter,
-            dodgeable, armorPenetration, scalingArmorPenetration, knockback);
+            dodgeable, armorPenetration, knockback);
     }
 
     private static bool EsDanoDeSlime(PlayerDeathReason source)
