@@ -1,6 +1,5 @@
 using Mimic.Core;
 using Terraria;
-using Terraria.DataStructures;
 using Terraria.ID;
 
 namespace Mimic.Visual;
@@ -35,8 +34,10 @@ public sealed class DeferredVisualAdapter : ITransformationVisualAdapter
 
         int oldBuffIndex = player.FindBuffIndex(BuffID.Invisibility);
         int originalInvisibilityTime = oldBuffIndex >= 0 ? player.buffTime[oldBuffIndex] : 0;
+        // Use the stable positional overload exposed by the pinned
+        // Terraria 1.4.5.8 API; EntitySource_Misc is not present in this
+        // TShock/OTAPI reference set.
         int npcIndex = NPC.NewNPC(
-            new EntitySource_Misc("Mimic.VisualProxy"),
             (int)player.position.X,
             (int)player.position.Y,
             NPCID.BlueSlime);
@@ -80,7 +81,21 @@ public sealed class DeferredVisualAdapter : ITransformationVisualAdapter
 
             Player player = Main.player[playerIndex];
             NPC proxy = Main.npc[state.NpcIndex];
-            if (player is null || !player.active || player.dead || !proxy.active ||
+            if (player is null)
+            {
+                // The player slot may already have been cleared by TShock.
+                // Remove the orphaned proxy without dereferencing the player.
+                _proxies.Remove(playerIndex);
+                if (proxy.active && proxy.type == NPCID.BlueSlime)
+                {
+                    proxy.active = false;
+                    proxy.netUpdate = true;
+                    NetMessage.SendData(MessageID.SyncNPC, -1, -1, null, state.NpcIndex);
+                }
+                continue;
+            }
+
+            if (!player.active || player.dead || !proxy.active ||
                 proxy.type != NPCID.BlueSlime)
             {
                 End(player, new SpeciesDefinition("SLIME_001", "Slime azul", "GELATINOUS",
