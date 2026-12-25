@@ -1,4 +1,5 @@
 using Mimic.Core;
+using Mimic.Species.Slime;
 using TShockAPI;
 
 namespace Mimic.Commands;
