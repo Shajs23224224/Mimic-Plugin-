@@ -117,7 +117,13 @@ public sealed class GelatinousMovementController
         // Shape values are exposed for the future visual adapter. No unsupported
         // player-size or packet manipulation is performed in this phase.
         if (grounded && player.oldVelocity.Y > 1f)
+        {
             state.LandingTicks = 5;
+            float bounce = MathF.Min(player.oldVelocity.Y * _settings.LandingBounceFactor,
+                _settings.MaximumLandingBounce);
+            if (bounce > 0.15f)
+                player.velocity.Y = -bounce;
+        }
         else if (state.LandingTicks > 0)
             state.LandingTicks--;
 
