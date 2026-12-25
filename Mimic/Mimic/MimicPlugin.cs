@@ -287,7 +287,15 @@ public sealed class MimicPlugin : TerrariaPlugin
         catch (Exception ex) { TShock.Log.ConsoleError($"[Mimic] No se pudo alternar Volatile Gelatin: {ex.Message}"); }
     }
 
-    private void AlAgregarBuff(On.Terraria.Player.orig_AddBuff orig, Player self, int type, int timeToAdd, bool quiet, bool foodHack)\n    {\n        if (type == BuffID.Bleeding && self != null && self.whoAmI >= 0\n            && _estados.TryGetValue(self.whoAmI, out var estado) && estado.Mimico.InmunidadSangrado)\n            return;\n        orig(self, type, timeToAdd, quiet, foodHack);\n    }\n\n    private double AlRecibirDano(On.Terraria.Player.orig_Hurt orig, Player self,
+    private void AlAgregarBuff(On.Terraria.Player.orig_AddBuff orig, Player self, int type, int timeToAdd, bool quiet, bool foodHack)
+    {
+        if (type == BuffID.Bleeding && self != null && self.whoAmI >= 0
+            && _estados.TryGetValue(self.whoAmI, out var estado) && estado.Mimico.InmunidadSangrado)
+            return;
+        orig(self, type, timeToAdd, quiet, foodHack);
+    }
+
+    private double AlRecibirDano(On.Terraria.Player.orig_Hurt orig, Player self,
         PlayerDeathReason damageSource, int Damage, int hitDirection, bool pvp = false,
         bool quiet = false, int cooldownCounter = -1, bool dodgeable = true,
         float armorPenetration = 0f, float knockback = 4.5f)
