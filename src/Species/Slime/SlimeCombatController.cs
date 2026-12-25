@@ -73,7 +73,6 @@ public sealed class SlimeCombatController
             if (target is null)
                 continue;
 
-            // Ranged gelatinous orb: periodically seeks the nearest hostile NPC.
             if (IsReady(session.PlayerIndex, "gel") &&
                 TryGetDirection(player.Center, target.Center, out Vector2 aim))
             {
@@ -82,7 +81,6 @@ public sealed class SlimeCombatController
                 StartCooldown(session.PlayerIndex, "gel", _settings.GelOrbCooldownTicks);
             }
 
-            // Defensive burst: automatically releases when an enemy closes in.
             if (Vector2.DistanceSquared(player.Center, target.Center) <= 180f * 180f &&
                 IsReady(session.PlayerIndex, "espinas"))
             {
@@ -149,13 +147,12 @@ public sealed class SlimeCombatController
                 Vector2.DistanceSquared(center, npc.Center) > _settings.SlamRadiusPixels * _settings.SlamRadiusPixels)
                 continue;
 
-            npc.StrikeNPC(new NPC.HitInfo
-            {
-                Damage = _settings.SlamDamage,
-                Knockback = 5f,
-                HitDirection = direction,
-                Crit = false
-            });
+            HitInfo hitInfo = npc.CalculateHitInfo(
+                _settings.SlamDamage, direction, crit: false, knockBack: 5f,
+                damageType: null, damageVariation: false);
+            npc.StrikeNPC(hitInfo);
+            if (Main.netMode != 0)
+                NetMessage.SendStrikeNPC(npc, hitInfo);
             hits++;
         }
         return hits;
@@ -237,7 +234,7 @@ public sealed class SlimeCombatController
     private static void SpawnFriendlyProjectile(Player player, int projectileType,
         Vector2 velocity, int damage, float knockback)
     {
-        int index = Projectile.NewProjectile(player.GetSource_FromThis(),
+        int index = Projectile.NewProjectile(new EntitySource_Misc("Mimic"),
             player.Center.X, player.Center.Y, velocity.X, velocity.Y,
             projectileType, damage, knockback, player.whoAmI);
 
