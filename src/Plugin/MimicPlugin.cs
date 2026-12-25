@@ -40,7 +40,7 @@ public sealed class MimicPlugin : TerrariaPlugin
 
         _transformations = new TransformationManager(_species, new DeferredVisualAdapter());
         _slimeMovement = new GelatinousMovementController();
-        _gelCore = new GelCoreController();
+        _gelCore = new GelCoreController(persistence: new GelCorePersistence(TShock.DB));
         _slimeClones = new SlimeCloneController();
         _slimeCombat = new SlimeCombatController(core: _gelCore);
         _slimeMovement.Landed += OnSlimeLanded;
