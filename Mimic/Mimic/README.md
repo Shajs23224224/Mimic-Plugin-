@@ -25,7 +25,7 @@ Las habilidades Slime comparten un cooldown de 2,5 s. Cambiar entre dos variante
 
 ## Familia Slime
 
-Todas las variantes usan la máscara King Slime y el tinte corporal propio de la variante. Comparten inmunidad al daño de caída detectado por la causa nativa del servidor y un rebote al aterrizar que se puede desactivar con `/mimic rebote off`. La hitbox del jugador no se reduce: el servidor vanilla no puede hacer que el cliente atraviese huecos que su colisionador normal no permite.
+Todas las variantes usan la máscara King Slime y un tinte de máscara correspondiente al color de la variante, además del tinte corporal. Comparten inmunidad al daño de caída detectado por la causa nativa del servidor y un rebote al aterrizar que se puede desactivar con `/mimic rebote off`. La hitbox del jugador no se reduce: el servidor vanilla no puede hacer que el cliente atraviese huecos que su colisionador normal no permite.
 
 | Variante | Pasiva | Habilidad 1 | Habilidad 2 |
 |---|---|---|---|
