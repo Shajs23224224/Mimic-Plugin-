@@ -298,7 +298,8 @@ public sealed class MimicPlugin : TerrariaPlugin
     private double AlRecibirDano(On.Terraria.Player.orig_Hurt orig, Player self,
         PlayerDeathReason damageSource, int Damage, int hitDirection, bool pvp = false,
         bool quiet = false, int cooldownCounter = -1, bool dodgeable = true,
-        float armorPenetration = 0f, float knockback = 4.5f)
+        float armorPenetration = 0f, float scalingArmorPenetration = 0f,
+        float knockback = 4.5f)
     {
         try
         {
@@ -310,7 +311,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         }
         catch (Exception ex) { TShock.Log.ConsoleError($"[Mimic] Error al evaluar inmunidad Slime: {ex.Message}"); }
         return orig(self, damageSource, Damage, hitDirection, pvp, quiet, cooldownCounter,
-            dodgeable, armorPenetration, knockback);
+            dodgeable, armorPenetration, scalingArmorPenetration, knockback);
     }
 
     private static bool EsDanoDeSlime(PlayerDeathReason source)
