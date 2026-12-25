@@ -1,0 +1,57 @@
+{
+  // Slime Azul y Esqueleto: efectos de tu especificación. El resto son propuestas editables.
+  "slime": {
+    "nombre": { "es": "Slime", "en": "Slime" },
+    "npc": "BlueSlime",
+    "color": "#3C6EF0",
+    "efectos_permanentes": ["Regeneration"],
+    "variantes": {
+      "azul":  { "nombre": { "es": "Slime Azul", "en": "Blue Slime" } },
+      "verde": { "nombre": { "es": "Slime Verde", "en": "Green Slime" }, "npc": "GreenSlime", "color": "#3CC850" }
+    }
+  },
+  "lava_slime": {
+    "nombre": { "es": "Lava Slime", "en": "Lava Slime" },
+    "alias": ["slime de lava"],
+    "npc": "LavaSlime", "color": "#F06414",
+    "efectos_permanentes": ["ObsidianSkin"]
+  },
+  "esqueleto": {
+    "nombre": { "es": "Esqueleto", "en": "Skeleton" },
+    "npc": "Skeleton", "color": "#C8C8B4",
+    "efectos_umbral": { "umbral_vida_pct": 25, "buffs": ["Ironskin", "Endurance"] },
+    "efectos_temporizados": {
+      "buff": "ShadowDodge",
+      "duracion_seg": 30,
+      "cooldown_seg": 15,            // cuenta cuando terminan los 30 s
+      "reaplicar_tras_esquivar": true // false = un solo esquive
+    }
+  },
+  "zombi": {
+    "nombre": { "es": "Zombi", "en": "Zombie" },
+    "npc": "Zombie", "color": "#6E8C5A",
+    "efectos_permanentes": ["Ironskin"]
+  },
+  "ojo_demoniaco": {
+    "nombre": { "es": "Ojo Demoníaco", "en": "Demon Eye" },
+    "npc": "DemonEye", "color": "#C83232",
+    "efectos_permanentes": ["NightOwl", "Hunter"]
+  },
+  "devorador_de_almas": {
+    "nombre": { "es": "Devorador de Almas", "en": "Eater of Souls" },
+    "npc": "EaterofSouls", "color": "#785096",
+    "efectos_permanentes": ["Featherfall", "Thorns"]
+  },
+  "murcielago": {
+    "nombre": { "es": "Murciélago de Cueva", "en": "Cave Bat" },
+    "alias": ["murcielago", "bat"],
+    "npc": "CaveBat", "color": "#78553C",
+    "efectos_permanentes": ["Featherfall", "Shine"]
+  },
+  "abejon": {
+    "nombre": { "es": "Abejón", "en": "Hornet" },
+    "alias": ["avispón"],
+    "npc": "Hornet", "color": "#E6BE1E",
+    "efectos_permanentes": ["Swiftness", "Thorns"]
+  }
+}

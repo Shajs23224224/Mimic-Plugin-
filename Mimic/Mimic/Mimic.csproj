@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Mimic</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- TShock 6.2.1 = Terraria 1.4.5.8. No se copian sus DLL a la salida. -->
+    <PackageReference Include="TShock" Version="6.2.1" ExcludeAssets="runtime" />
+    <EmbeddedResource Include="Mimic.json" LogicalName="Mimic.json" />
+  </ItemGroup>
+</Project>

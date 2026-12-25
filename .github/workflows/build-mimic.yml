@@ -1,0 +1,40 @@
+name: Build Mimic DLL
+
+on:
+  push:
+    branches:
+      - build/mimic-clean-room
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build .NET 9 plugin
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install .NET 9 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore Mimic/Mimic/Mimic.csproj
+
+      - name: Compile Release DLL
+        run: dotnet build Mimic/Mimic/Mimic.csproj --configuration Release --no-restore
+
+      - name: Verify DLL
+        run: test -s Mimic/Mimic/bin/Release/net9.0/Mimic.dll
+
+      - name: Upload Mimic.dll
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mimic-DLL
+          path: Mimic/Mimic/bin/Release/net9.0/Mimic.dll
+          if-no-files-found: error
+          retention-days: 30
