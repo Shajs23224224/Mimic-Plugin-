@@ -64,6 +64,10 @@ public sealed class MimicCommand
 
     private void Transform(CommandArgs args, string speciesId)
     {
+        // Friendly command alias; the registry keeps its stable internal ID.
+        if (speciesId.Equals("slime", StringComparison.OrdinalIgnoreCase))
+            speciesId = "SLIME_001";
+
         if (_transformations.TryBegin(args.Player.Index, speciesId, out string message))
             args.Player.SendSuccessMessage(message);
         else
@@ -83,6 +87,6 @@ public sealed class MimicCommand
     private static void Help(TSPlayer player)
     {
         player.SendInfoMessage("Mimic — comandos:");
-        player.SendInfoMessage("/mimic especies | transformar <especie> | revertir | estado");
+        player.SendInfoMessage("/mimic especies | transformar slime | revertir | estado");
     }
 }
