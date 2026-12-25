@@ -59,6 +59,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         if (_transformations is null || _slimeMovement is null || _slimeCombat is null)
             return;
 
+        _transformations.PruneInactiveSessions();
         IReadOnlyCollection<TransformationSession> sessions = _transformations.ActiveSessions;
         _slimeMovement.Update(sessions);
         _gelCore?.Update(sessions);
