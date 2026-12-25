@@ -28,6 +28,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         public long FinTemporal;
         public long ProximoPulso;
         public int VanityOriginal;
+        public int VanityDyeOriginal;
         public bool ReboteHabilitado = true;
         public long ProximoCambioVariante;
         public long ProximaHabilidad;
@@ -41,7 +42,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         public readonly List<int> SlimeMinions = new();
     }
 
-    private sealed record Guardado(string Mimic, string[] Originales, int VanityOriginal = 0);
+    private sealed record Guardado(string Mimic, string[] Originales, int VanityOriginal = 0, int? VanityDyeOriginal = null);
 
     private readonly object _candado = new();
     private readonly Dictionary<int, Estado> _estados = new();
@@ -210,10 +211,12 @@ public sealed class MimicPlugin : TerrariaPlugin
     {
         bool habiaActivo = _estados.TryGetValue(jugador.Index, out var previo);
         int vanityOriginal;
+        int vanityDyeOriginal;
         string[] originales;
         if (previo != null)
         {
             vanityOriginal = previo.VanityOriginal;
+            vanityDyeOriginal = previo.VanityDyeOriginal;
             originales = _guardados.TryGetValue(jugador.Name, out var guardadoPrevio)
                 ? guardadoPrevio.Originales : LeerColores(jugador.TPlayer);
             Detener(jugador, previo);
@@ -222,23 +225,26 @@ public sealed class MimicPlugin : TerrariaPlugin
         {
             bool tieneGuardado = _guardados.TryGetValue(jugador.Name, out var guardado);
             vanityOriginal = tieneGuardado ? guardado!.VanityOriginal : ObtenerVanity(jugador.TPlayer);
+            vanityDyeOriginal = tieneGuardado && guardado!.VanityDyeOriginal.HasValue
+                ? guardado.VanityDyeOriginal.Value : ObtenerDyeVanity(jugador.TPlayer);
             originales = (Main.ServerSideCharacter && tieneGuardado)
                 ? guardado!.Originales : LeerColores(jugador.TPlayer);
         }
 
-        _guardados[jugador.Name] = new Guardado(mimico.Id, originales, vanityOriginal);
+        _guardados[jugador.Name] = new Guardado(mimico.Id, originales, vanityOriginal, vanityDyeOriginal);
         Guardar();
         var estado = new Estado
         {
             Mimico = mimico,
             VanityOriginal = vanityOriginal,
+            VanityDyeOriginal = vanityDyeOriginal,
             ProximoCambioVariante = habiaActivo && previo != null
                 && EsFamiliaSlime(previo.Mimico.Id) && EsFamiliaSlime(mimico.Id)
                 ? _tick + 150 : 0
         };
         _estados[jugador.Index] = estado;
         Pintar(jugador, mimico);
-        AplicarVanity(jugador, mimico.VanityHead, vanityOriginal);
+        AplicarVanity(jugador, mimico.VanityHead, vanityOriginal, mimico.VanityDye, vanityDyeOriginal);
         AplicarRasgos(jugador.TPlayer, mimico);
         foreach (var modulo in mimico.Modulos) modulo.AlActivar(jugador);
     }
@@ -251,6 +257,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         {
             PonerColores(jugador, g.Originales);
             PonerVanity(jugador.TPlayer, g.VanityOriginal);
+            PonerDyeVanity(jugador.TPlayer, g.VanityDyeOriginal ?? 0);
             Guardar();
         }
         return true;
@@ -305,13 +312,29 @@ public sealed class MimicPlugin : TerrariaPlugin
         var item = new Item();
         if (itemType > 0) item.SetDefaults(itemType);
         p.armor[VanityHeadSlot] = item;
-        NetMessage.SendData(MessageID.SyncEquipment, -1, -1, null, p.whoAmI, VanityHeadSlot);
+        NetMessage.SendData(MessageID.SyncEquipment, -1, -1, null, p.whoAmI, 59 + VanityHeadSlot);
     }
 
-    private static void AplicarVanity(TSPlayer jugador, int itemType, int vanityOriginal)
+    private static void AplicarVanity(TSPlayer jugador, int itemType, int vanityOriginal,
+        int dyeType, int dyeOriginal)
     {
-        // Sustituye la máscara anterior; si la raza no define una, vuelve al vanity original.
+        // Reemplaza la máscara y su tinte para que la variante Slime conserve su color.
         PonerVanity(jugador.TPlayer, itemType > 0 ? itemType : vanityOriginal);
+        PonerDyeVanity(jugador.TPlayer, dyeType > 0 ? dyeType : dyeOriginal);
+    }
+
+    private static int ObtenerDyeVanity(Player p)
+    {
+        try { return p.dye[0].IsAir ? 0 : p.dye[0].type; }
+        catch { return 0; }
+    }
+
+    private static void PonerDyeVanity(Player p, int itemType)
+    {
+        var item = new Item();
+        if (itemType > 0) item.SetDefaults(itemType);
+        p.dye[0] = item;
+        NetMessage.SendData(MessageID.SyncEquipment, -1, -1, null, p.whoAmI, 79);
     }
 
     private static void AplicarRasgos(Player p, Mimico m)
@@ -773,7 +796,8 @@ public sealed class MimicPlugin : TerrariaPlugin
         if (_estados.TryGetValue(jugador.Index, out var estado))
         {
             Pintar(jugador, estado.Mimico);
-            AplicarVanity(jugador, estado.Mimico.VanityHead, estado.VanityOriginal);
+            AplicarVanity(jugador, estado.Mimico.VanityHead, estado.VanityOriginal,
+                estado.Mimico.VanityDye, estado.VanityDyeOriginal);
             AplicarRasgos(jugador.TPlayer, estado.Mimico);
         }
         else if (_guardados.TryGetValue(jugador.Name, out var g) && jugador.HasPermission(PermisoUsar)
