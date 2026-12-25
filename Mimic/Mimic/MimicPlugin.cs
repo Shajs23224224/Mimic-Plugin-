@@ -261,10 +261,10 @@ public sealed class MimicPlugin : TerrariaPlugin
         NetMessage.SendData(MessageID.SyncEquipment, -1, -1, null, p.whoAmI, VanityHeadSlot);
     }
 
-    private static void AplicarVanity(TSPlayer jugador, int itemType)
+    private static void AplicarVanity(TSPlayer jugador, int itemType, int vanityOriginal)
     {
-        if (itemType <= 0) return;
-        PonerVanity(jugador.TPlayer, itemType);
+        // Sustituye la máscara anterior; si la raza no define una, vuelve al vanity original.
+        PonerVanity(jugador.TPlayer, itemType > 0 ? itemType : vanityOriginal);
     }
 
     private static void AplicarRasgos(Player p, Mimico m)
