@@ -1,68 +1,277 @@
+// Catálogo Slime: máscara común, tinte corporal por variante y rasgos propios.
 {
-  // Apariencias y rasgos temáticos. vanity_head usa nombres de ItemID de Terraria.
   "slime": {
-    "nombre": { "es": "Slime", "en": "Slime" },
+    "nombre": {
+      "es": "Slime",
+      "en": "Slime"
+    },
     "npc": "BlueSlime",
     "color": "#3C6EF0",
     "vanity_head": "KingSlimeMask",
     "volatile_gelatin": true,
     "inmunidad_slimes": true,
-    "efectos_permanentes": ["Regeneration"],
+    "efectos_permanentes": [
+      "Regeneration"
+    ],
     "variantes": {
-      "azul": { "nombre": { "es": "Slime Azul", "en": "Blue Slime" } },
-      "verde": { "nombre": { "es": "Slime Verde", "en": "Green Slime" }, "npc": "GreenSlime", "color": "#3CC850" }
+      "azul": {
+        "nombre": {
+          "es": "Slime Azul",
+          "en": "Blue Slime"
+        },
+        "npc": "BlueSlime",
+        "color": "#3C6EF0"
+      },
+      "verde": {
+        "nombre": {
+          "es": "Slime Verde",
+          "en": "Green Slime"
+        },
+        "npc": "GreenSlime",
+        "color": "#3CC850"
+      },
+      "pinky": {
+        "nombre": {
+          "es": "Pinky",
+          "en": "Pinky"
+        },
+        "npc": "Pinky",
+        "color": "#F58BC8",
+        "efectos_permanentes": [
+          "Swiftness"
+        ]
+      },
+      "mother": {
+        "nombre": {
+          "es": "Slime Madre",
+          "en": "Mother Slime"
+        },
+        "npc": "MotherSlime",
+        "color": "#6F94D8"
+      },
+      "baby": {
+        "nombre": {
+          "es": "Slime Bebé",
+          "en": "Baby Slime"
+        },
+        "npc": "BabySlime",
+        "color": "#9BBDF4"
+      },
+      "lava": {
+        "nombre": {
+          "es": "Slime de Lava",
+          "en": "Lava Slime"
+        },
+        "npc": "LavaSlime",
+        "color": "#F06414",
+        "efectos_permanentes": [
+          "ObsidianSkin"
+        ]
+      },
+      "dungeon": {
+        "nombre": {
+          "es": "Slime de Mazmorra",
+          "en": "Dungeon Slime"
+        },
+        "npc": "DungeonSlime",
+        "color": "#9A7BBD",
+        "efectos_permanentes": [
+          "Ironskin"
+        ]
+      },
+      "spiked_jungle": {
+        "nombre": {
+          "es": "Slime Espinoso de Jungla",
+          "en": "Spiked Jungle Slime"
+        },
+        "npc": "SpikedJungleSlime",
+        "color": "#5BAA45",
+        "efectos_permanentes": [
+          "Thorns"
+        ]
+      },
+      "spiked_ice": {
+        "nombre": {
+          "es": "Slime Espinoso de Hielo",
+          "en": "Spiked Ice Slime"
+        },
+        "npc": "SpikedIceSlime",
+        "color": "#83D9E8",
+        "efectos_permanentes": [
+          "Thorns"
+        ]
+      },
+      "spiked_cave": {
+        "nombre": {
+          "es": "Slime Espinoso de Cueva",
+          "en": "Spiked Slime"
+        },
+        "npc": "SpikedSlime",
+        "color": "#8E8EA8",
+        "efectos_permanentes": [
+          "Thorns"
+        ]
+      },
+      "illuminant": {
+        "nombre": {
+          "es": "Slime Iluminante",
+          "en": "Illuminant Slime"
+        },
+        "npc": "IlluminantSlime",
+        "color": "#E9D7FF",
+        "efectos_permanentes": [
+          "Shine",
+          "Spelunker"
+        ]
+      },
+      "rainbow": {
+        "nombre": {
+          "es": "Slime Arcoíris",
+          "en": "Rainbow Slime"
+        },
+        "npc": "RainbowSlime",
+        "color": "#DA79D8",
+        "efectos_permanentes": [
+          "Regeneration"
+        ]
+      },
+      "queen": {
+        "nombre": {
+          "es": "Reina Slime",
+          "en": "Queen Slime"
+        },
+        "npc": "QueenSlime",
+        "color": "#E58EDB",
+        "efectos_permanentes": [
+          "Endurance",
+          "Regeneration"
+        ]
+      },
+      "king": {
+        "nombre": {
+          "es": "Rey Slime",
+          "en": "King Slime"
+        },
+        "npc": "KingSlime",
+        "color": "#4386E9",
+        "efectos_permanentes": [
+          "Endurance",
+          "Regeneration"
+        ]
+      }
     }
   },
   "lava_slime": {
-    "nombre": { "es": "Lava Slime", "en": "Lava Slime" },
-    "alias": ["slime de lava"],
-    "npc": "LavaSlime", "color": "#F06414",
-    "vanity_head": "MoltenHelmet",
-    "efectos_permanentes": ["ObsidianSkin"]
+    "nombre": {
+      "es": "Lava Slime",
+      "en": "Lava Slime"
+    },
+    "alias": [
+      "slime de lava"
+    ],
+    "npc": "LavaSlime",
+    "color": "#F06414",
+    "vanity_head": "KingSlimeMask",
+    "efectos_permanentes": [
+      "ObsidianSkin"
+    ],
+    "inmunidad_slimes": true
   },
   "esqueleto": {
-    "nombre": { "es": "Esqueleto", "en": "Skeleton" },
-    "npc": "Skeleton", "color": "#C8C8B4",
+    "nombre": {
+      "es": "Esqueleto",
+      "en": "Skeleton"
+    },
+    "npc": "Skeleton",
+    "color": "#C8C8B4",
     "vanity_head": "SkeletonMask",
-    "efectos_umbral": { "umbral_vida_pct": 25, "buffs": ["Ironskin", "Endurance"] },
+    "efectos_umbral": {
+      "umbral_vida_pct": 25,
+      "buffs": [
+        "Ironskin",
+        "Endurance"
+      ]
+    },
     "efectos_temporizados": {
-      "buff": "ShadowDodge", "duracion_seg": 30, "cooldown_seg": 15,
+      "buff": "ShadowDodge",
+      "duracion_seg": 30,
+      "cooldown_seg": 15,
       "reaplicar_tras_esquivar": true
     }
   },
   "zombi": {
-    "nombre": { "es": "Zombi", "en": "Zombie" },
-    "npc": "Zombie", "color": "#A4B58A",
+    "nombre": {
+      "es": "Zombi",
+      "en": "Zombie"
+    },
+    "npc": "Zombie",
+    "color": "#A4B58A",
     "vanity_head": "ZombieMask",
     "inmunidad_sangrado": true,
-    "efectos_permanentes": ["Ironskin"]
+    "efectos_permanentes": [
+      "Ironskin"
+    ]
   },
   "ojo_demoniaco": {
-    "nombre": { "es": "Ojo Demoníaco", "en": "Demon Eye" },
-    "npc": "DemonEye", "color": "#C83232",
+    "nombre": {
+      "es": "Ojo Demoníaco",
+      "en": "Demon Eye"
+    },
+    "npc": "DemonEye",
+    "color": "#C83232",
     "vanity_head": "DemonEyeMask",
     "vuelo": true,
-    "efectos_permanentes": ["Featherfall", "NightOwl", "Hunter"]
+    "efectos_permanentes": [
+      "Featherfall",
+      "NightOwl",
+      "Hunter"
+    ]
   },
   "devorador_de_almas": {
-    "nombre": { "es": "Devorador de Almas", "en": "Eater of Souls" },
-    "npc": "EaterofSouls", "color": "#785096",
+    "nombre": {
+      "es": "Devorador de Almas",
+      "en": "Eater of Souls"
+    },
+    "npc": "EaterofSouls",
+    "color": "#785096",
     "vanity_head": "EaterOfWorldsMask",
-    "efectos_permanentes": ["Featherfall", "Thorns"]
+    "efectos_permanentes": [
+      "Featherfall",
+      "Thorns"
+    ]
   },
   "murcielago": {
-    "nombre": { "es": "Murciélago de Cueva", "en": "Cave Bat" },
-    "alias": ["murcielago", "bat"],
-    "npc": "CaveBat", "color": "#78553C",
+    "nombre": {
+      "es": "Murciélago de Cueva",
+      "en": "Cave Bat"
+    },
+    "alias": [
+      "murcielago",
+      "bat"
+    ],
+    "npc": "CaveBat",
+    "color": "#78553C",
     "vanity_head": "BatMask",
-    "efectos_permanentes": ["Featherfall", "Shine"]
+    "efectos_permanentes": [
+      "Featherfall",
+      "Shine"
+    ]
   },
   "abejon": {
-    "nombre": { "es": "Abejón", "en": "Hornet" },
-    "alias": ["avispón"],
-    "npc": "Hornet", "color": "#E6BE1E",
+    "nombre": {
+      "es": "Abejón",
+      "en": "Hornet"
+    },
+    "alias": [
+      "avispón"
+    ],
+    "npc": "Hornet",
+    "color": "#E6BE1E",
     "vanity_head": "BeeMask",
-    "efectos_permanentes": ["Swiftness", "Thorns"]
+    "efectos_permanentes": [
+      "Swiftness",
+      "Thorns"
+    ]
   },
   "goblin": {
     "nombre": {
