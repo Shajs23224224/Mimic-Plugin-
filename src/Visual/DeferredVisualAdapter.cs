@@ -98,33 +98,37 @@ public sealed class DeferredVisualAdapter : ITransformationVisualAdapter
 
     private static void ApplyLockedOutfit(Player player)
     {
-        SetVanityItem(player, VanityHeadSlot, ItemID.KingSlimeMask);
-        SetVanityItem(player, VanityBodySlot, ItemID.SpectreRobe);
-        SetVanityItem(player, VanityLegsSlot, ItemID.SpectrePants);
-        SetDye(player, 1, ItemID.GelDye);
-        SetDye(player, 2, ItemID.GelDye);
-        SyncPlayer(player);
+        bool changed = false;
+        changed |= SetVanityItem(player, VanityHeadSlot, ItemID.KingSlimeMask);
+        changed |= SetVanityItem(player, VanityBodySlot, ItemID.SpectreRobe);
+        changed |= SetVanityItem(player, VanityLegsSlot, ItemID.SpectrePants);
+        changed |= SetDye(player, 1, ItemID.GelDye);
+        changed |= SetDye(player, 2, ItemID.GelDye);
+        if (changed)
+            SyncPlayer(player);
     }
 
-    private static void SetVanityItem(Player player, int slot, int itemType)
+    private static bool SetVanityItem(Player player, int slot, int itemType)
     {
         Item current = player.armor[slot];
         if (current.type == itemType && current.stack > 0)
-            return;
+            return false;
 
         current.SetDefaults(itemType);
         current.stack = 1;
         SyncEquipment(player, slot);
+        return true;
     }
 
-    private static void SetDye(Player player, int slot, int dyeType)
+    private static bool SetDye(Player player, int slot, int dyeType)
     {
         Item current = player.dye[slot];
         if (current.type == dyeType && current.stack > 0)
-            return;
+            return false;
 
         current.SetDefaults(dyeType);
         current.stack = 1;
+        return true;
     }
 
     private static void SyncPlayer(Player player)
