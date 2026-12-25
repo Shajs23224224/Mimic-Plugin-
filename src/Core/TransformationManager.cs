@@ -51,7 +51,7 @@ public sealed class TransformationManager
 
         if (!_visuals.IsReady)
         {
-            message = "El núcleo Mimic reconoce la especie, pero el adaptador visual aún no está habilitado. No se aplicaron cambios al jugador.";
+            message = "El adaptador visual no está disponible en esta versión.";
             return false;
         }
 
@@ -69,6 +69,8 @@ public sealed class TransformationManager
         message = $"Transformación iniciada: {species.DisplayName}.";
         return true;
     }
+
+    public void UpdateVisuals() => _visuals.Update();
 
     public bool TryEnd(int playerIndex, out string message)
     {
@@ -99,7 +101,7 @@ public sealed class TransformationManager
         {
             if (playerIndex < 0 || playerIndex >= Main.maxPlayers ||
                 !Main.player[playerIndex].active || Main.player[playerIndex].dead)
-                _active.Remove(playerIndex);
+                TryEnd(playerIndex, out _);
         }
     }
 

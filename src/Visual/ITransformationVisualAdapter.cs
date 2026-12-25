@@ -11,5 +11,6 @@ public interface ITransformationVisualAdapter
 {
     bool IsReady { get; }
     bool TryBegin(Player player, SpeciesDefinition species, out string error);
+    void Update();
     void End(Player player, SpeciesDefinition species);
 }
