@@ -24,7 +24,7 @@ public static class Modulos
 internal sealed record Temporal(string Nombre, int Buff, int Duracion, int Cooldown, bool Reaplicar);
 internal sealed record Mimico(string Id, string Nombre, Color? Color, int[] Permanentes,
     int UmbralPct, int[] BuffsUmbral, Temporal? Temporal, IMimicModule[] Modulos,
-    int VanityHead, bool VolatileGelatin, bool InmunidadSlimes, bool InmunidadSangrado);
+    int VanityHead, bool VolatileGelatin, bool InmunidadSlimes, bool InmunidadSangrado, bool Vuelo);
 
 internal sealed class RazaJson
 {
@@ -36,6 +36,7 @@ internal sealed class RazaJson
     public bool VolatileGelatin { get; set; }
     public bool InmunidadSlimes { get; set; }
     public bool InmunidadSangrado { get; set; }
+    public bool Vuelo { get; set; }
     public Dictionary<string, RazaJson>? Variantes { get; set; }
     public string[]? EfectosPermanentes { get; set; }
     public UmbralJson? EfectosUmbral { get; set; }
@@ -143,7 +144,7 @@ internal sealed class Catalogo
             Buffs(umbral?.Buffs ?? [], id), temporal, modulos.ToArray(), vanityId,
             r.VolatileGelatin || (padre?.VolatileGelatin ?? false),
             r.InmunidadSlimes || (padre?.InmunidadSlimes ?? false),
-            r.InmunidadSangrado || (padre?.InmunidadSangrado ?? false));
+            r.InmunidadSangrado || (padre?.InmunidadSangrado ?? false), r.Vuelo || (padre?.Vuelo ?? false));
         _porId[id] = mimico;
         foreach (var n in nombres) _porNombre[Normalizar(n)] = mimico;
     }
