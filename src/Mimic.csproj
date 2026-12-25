@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>13</LangVersion>
+    <Version>0.1.0-dev</Version>
+    <AssemblyName>Mimic</AssemblyName>
+    <RootNamespace>Mimic</RootNamespace>
+    <Description>Independent creature-mimicry plugin for TShock 6.2.1.</Description>
+    <DebugType>embedded</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="TShockAPI" HintPath="$(TSHOCK_DIR)/ServerPlugins/TShockAPI.dll" Private="false" />
+    <Reference Include="TerrariaServer" HintPath="$(TSHOCK_DIR)/bin/TerrariaServer.dll" Private="false" />
+    <Reference Include="OTAPI" HintPath="$(TSHOCK_DIR)/bin/OTAPI.dll" Private="false" />
+    <Reference Include="OTAPI.Runtime" HintPath="$(TSHOCK_DIR)/bin/OTAPI.Runtime.dll" Private="false" />
+    <Reference Include="TerrariaApi.Server" HintPath="$(TSHOCK_DIR)/ServerPlugins/TerrariaApi.Server.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="CheckTShockApi" BeforeTargets="ResolveReferences">
+    <Error Condition="'$(TSHOCK_DIR)' == ''" Text="Define TSHOCK_DIR con la raíz de TShock 6.2.1." />
+    <Error Condition="!Exists('$(TSHOCK_DIR)/ServerPlugins/TShockAPI.dll') Or !Exists('$(TSHOCK_DIR)/bin/TerrariaServer.dll') Or !Exists('$(TSHOCK_DIR)/bin/OTAPI.dll')" Text="No se encontraron las DLL requeridas. Comprueba TSHOCK_DIR." />
+  </Target>
+</Project>
