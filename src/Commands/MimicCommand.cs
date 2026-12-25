@@ -7,11 +7,13 @@ public sealed class MimicCommand
 {
     private readonly SpeciesRegistry _species;
     private readonly TransformationManager _transformations;
+    private readonly SlimeCombatController _slimeCombat;
 
-    public MimicCommand(SpeciesRegistry species, TransformationManager transformations)
+    public MimicCommand(SpeciesRegistry species, TransformationManager transformations, SlimeCombatController slimeCombat)
     {
         _species = species;
         _transformations = transformations;
+        _slimeCombat = slimeCombat;
     }
 
     public void Handle(CommandArgs args)
@@ -42,6 +44,10 @@ public sealed class MimicCommand
                 }
                 Transform(args, args.Parameters[1]);
                 break;
+            case "habilidad":
+            case "ability":
+                CastAbility(args);
+                break;
             case "revertir":
             case "revert":
                 if (_transformations.TryEnd(args.Player.Index, out string endMessage))
@@ -60,6 +66,43 @@ public sealed class MimicCommand
                 Help(args.Player);
                 break;
         }
+    }
+
+    private void CastAbility(CommandArgs args)
+    {
+        if (args.Parameters.Count < 2)
+        {
+            args.Player.SendInfoMessage("Uso: /mimic habilidad <gel|espinas|impacto>");
+            return;
+        }
+
+        string ability = args.Parameters[1].ToLowerInvariant();
+        bool success;
+        string message;
+        var sessions = _transformations.ActiveSessions;
+        switch (ability)
+        {
+            case "gel":
+            case "esfera":
+                success = _slimeCombat.TryCastGelOrb(args.Player.Index, sessions, out message);
+                break;
+            case "espinas":
+            case "thorn":
+                success = _slimeCombat.TryCastThorns(args.Player.Index, sessions, out message);
+                break;
+            case "impacto":
+            case "slam":
+                success = _slimeCombat.TryCastSlam(args.Player.Index, sessions, out message);
+                break;
+            default:
+                args.Player.SendErrorMessage("Habilidad desconocida. Usa gel, espinas o impacto.");
+                return;
+        }
+
+        if (success)
+            args.Player.SendSuccessMessage(message);
+        else
+            args.Player.SendErrorMessage(message);
     }
 
     private void Transform(CommandArgs args, string speciesId)
@@ -87,6 +130,6 @@ public sealed class MimicCommand
     private static void Help(TSPlayer player)
     {
         player.SendInfoMessage("Mimic — comandos:");
-        player.SendInfoMessage("/mimic especies | transformar slime | revertir | estado");
+        player.SendInfoMessage("/mimic especies | transformar slime | habilidad <gel|espinas|impacto> | revertir | estado");
     }
 }
