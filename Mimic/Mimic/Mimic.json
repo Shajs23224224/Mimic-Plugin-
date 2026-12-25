@@ -1,4 +1,4 @@
-// Catálogo Slime: máscara común, tinte corporal por variante y rasgos propios.
+// Máscara común Slime con tinte visual específico por variante.
 {
   "slime": {
     "nombre": {
@@ -20,7 +20,8 @@
           "en": "Blue Slime"
         },
         "npc": "BlueSlime",
-        "color": "#3C6EF0"
+        "color": "#3C6EF0",
+        "vanity_dye": "BlueDye"
       },
       "verde": {
         "nombre": {
@@ -28,7 +29,8 @@
           "en": "Green Slime"
         },
         "npc": "GreenSlime",
-        "color": "#3CC850"
+        "color": "#3CC850",
+        "vanity_dye": "GreenDye"
       },
       "pinky": {
         "nombre": {
@@ -39,7 +41,8 @@
         "color": "#F58BC8",
         "efectos_permanentes": [
           "Swiftness"
-        ]
+        ],
+        "vanity_dye": "PinkDye"
       },
       "mother": {
         "nombre": {
@@ -47,7 +50,8 @@
           "en": "Mother Slime"
         },
         "npc": "MotherSlime",
-        "color": "#6F94D8"
+        "color": "#6F94D8",
+        "vanity_dye": "PurpleDye"
       },
       "baby": {
         "nombre": {
@@ -55,7 +59,8 @@
           "en": "Baby Slime"
         },
         "npc": "BabySlime",
-        "color": "#9BBDF4"
+        "color": "#9BBDF4",
+        "vanity_dye": "BlueDye"
       },
       "lava": {
         "nombre": {
@@ -66,7 +71,8 @@
         "color": "#F06414",
         "efectos_permanentes": [
           "ObsidianSkin"
-        ]
+        ],
+        "vanity_dye": "RedDye"
       },
       "dungeon": {
         "nombre": {
@@ -77,7 +83,8 @@
         "color": "#9A7BBD",
         "efectos_permanentes": [
           "Ironskin"
-        ]
+        ],
+        "vanity_dye": "PurpleDye"
       },
       "spiked_jungle": {
         "nombre": {
@@ -88,7 +95,8 @@
         "color": "#5BAA45",
         "efectos_permanentes": [
           "Thorns"
-        ]
+        ],
+        "vanity_dye": "GreenDye"
       },
       "spiked_ice": {
         "nombre": {
@@ -99,7 +107,8 @@
         "color": "#83D9E8",
         "efectos_permanentes": [
           "Thorns"
-        ]
+        ],
+        "vanity_dye": "BlueDye"
       },
       "spiked_cave": {
         "nombre": {
@@ -110,7 +119,8 @@
         "color": "#8E8EA8",
         "efectos_permanentes": [
           "Thorns"
-        ]
+        ],
+        "vanity_dye": "PurpleDye"
       },
       "illuminant": {
         "nombre": {
@@ -122,7 +132,8 @@
         "efectos_permanentes": [
           "Shine",
           "Spelunker"
-        ]
+        ],
+        "vanity_dye": "HallowedDye"
       },
       "rainbow": {
         "nombre": {
@@ -133,7 +144,8 @@
         "color": "#DA79D8",
         "efectos_permanentes": [
           "Regeneration"
-        ]
+        ],
+        "vanity_dye": "RainbowDye"
       },
       "queen": {
         "nombre": {
@@ -146,7 +158,8 @@
           "Endurance",
           "Regeneration"
         ],
-        "volatile_gelatin": true
+        "volatile_gelatin": true,
+        "vanity_dye": "PinkDye"
       },
       "king": {
         "nombre": {
@@ -159,9 +172,11 @@
           "Endurance",
           "Regeneration"
         ],
-        "volatile_gelatin": true
+        "volatile_gelatin": true,
+        "vanity_dye": "BlueDye"
       }
-    }
+    },
+    "vanity_dye": "BlueDye"
   },
   "lava_slime": {
     "nombre": {
@@ -178,7 +193,8 @@
       "ObsidianSkin"
     ],
     "inmunidad_slimes": true,
-    "volatile_gelatin": false
+    "volatile_gelatin": false,
+    "vanity_dye": "RedDye"
   },
   "esqueleto": {
     "nombre": {
