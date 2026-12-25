@@ -1,0 +1,43 @@
+name: Build Mimic
+
+on:
+  push:
+    branches:
+      - phase-1/**
+      - phase-2/**
+      - phase-3/**
+  pull_request:
+    branches:
+      - main
+      - phase-1/**
+      - phase-2/**
+      - phase-3/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Restore
+        run: dotnet restore src/Mimic.csproj
+
+      - name: Build
+        run: dotnet build src/Mimic.csproj --configuration Release --no-restore
+
+      - name: Upload plugin assembly
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mimic-net9-TShock-6.2.1
+          path: src/bin/Release/net9.0/Mimic.dll
+          if-no-files-found: error
