@@ -20,6 +20,8 @@ public sealed class GelatinousMovementController
 
     public IReadOnlyDictionary<int, GelatinousMovementState> States => _states;
 
+    public event Action<int>? Landed;
+
     public void Update(IReadOnlyCollection<TransformationSession> sessions)
     {
         var activeSlimes = sessions
@@ -72,7 +74,8 @@ public sealed class GelatinousMovementController
             state = new GelatinousMovementState
             {
                 OriginalNoFallDamage = player.noFallDmg,
-                CapturedOriginalFlags = true
+                CapturedOriginalFlags = true,
+                WasGrounded = player.velocity.Y == 0f
             };
             _states.Add(index, state);
         }
@@ -82,6 +85,10 @@ public sealed class GelatinousMovementController
         player.noFallDmg = true;
 
         bool grounded = player.velocity.Y == 0f;
+        bool justLanded = grounded && !state.WasGrounded && player.oldVelocity.Y > 1f;
+        state.WasGrounded = grounded;
+        if (justLanded)
+            Landed?.Invoke(index);
         bool jumpHeld = player.controlJump;
         if (state.JumpCooldownTicks > 0)
             state.JumpCooldownTicks--;
@@ -116,7 +123,7 @@ public sealed class GelatinousMovementController
 
         // Shape values are exposed for the future visual adapter. No unsupported
         // player-size or packet manipulation is performed in this phase.
-        if (grounded && player.oldVelocity.Y > 1f)
+        if (justLanded)
         {
             state.LandingTicks = 5;
             float bounce = MathF.Min(player.oldVelocity.Y * _settings.LandingBounceFactor,

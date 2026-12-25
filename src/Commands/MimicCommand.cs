@@ -1,4 +1,5 @@
 using Mimic.Core;
+using Mimic.Species.Slime;
 using TShockAPI;
 
 namespace Mimic.Commands;
@@ -7,11 +8,13 @@ public sealed class MimicCommand
 {
     private readonly SpeciesRegistry _species;
     private readonly TransformationManager _transformations;
+    private readonly SlimeCombatController _slimeCombat;
 
-    public MimicCommand(SpeciesRegistry species, TransformationManager transformations)
+    public MimicCommand(SpeciesRegistry species, TransformationManager transformations, SlimeCombatController slimeCombat)
     {
         _species = species;
         _transformations = transformations;
+        _slimeCombat = slimeCombat;
     }
 
     public void Handle(CommandArgs args)
@@ -40,7 +43,14 @@ public sealed class MimicCommand
                     args.Player.SendErrorMessage("Uso: /mimic transformar <especie>");
                     return;
                 }
-                Transform(args, args.Parameters[1]);
+                Transform(args, string.Join(" ", args.Parameters.Skip(1)));
+                break;
+            case "slime":
+                Transform(args, "SLIME_001");
+                break;
+            case "habilidad":
+            case "ability":
+                CastAbility(args);
                 break;
             case "revertir":
             case "revert":
@@ -62,10 +72,49 @@ public sealed class MimicCommand
         }
     }
 
+    private void CastAbility(CommandArgs args)
+    {
+        if (args.Parameters.Count < 2)
+        {
+            args.Player.SendInfoMessage("Uso: /mimic habilidad <gel|espinas|impacto>");
+            return;
+        }
+
+        string ability = args.Parameters[1].ToLowerInvariant();
+        bool success;
+        string message;
+        var sessions = _transformations.ActiveSessions;
+        switch (ability)
+        {
+            case "gel":
+            case "esfera":
+                success = _slimeCombat.TryCastGelOrb(args.Player.Index, sessions, out message);
+                break;
+            case "espinas":
+            case "thorn":
+                success = _slimeCombat.TryCastThorns(args.Player.Index, sessions, out message);
+                break;
+            case "impacto":
+            case "slam":
+                success = _slimeCombat.TryCastSlam(args.Player.Index, sessions, out message);
+                break;
+            default:
+                args.Player.SendErrorMessage("Habilidad desconocida. Usa gel, espinas o impacto.");
+                return;
+        }
+
+        if (success)
+            args.Player.SendSuccessMessage(message);
+        else
+            args.Player.SendErrorMessage(message);
+    }
+
     private void Transform(CommandArgs args, string speciesId)
     {
         // Friendly command alias; the registry keeps its stable internal ID.
-        if (speciesId.Equals("slime", StringComparison.OrdinalIgnoreCase))
+        if (speciesId.Equals("slime", StringComparison.OrdinalIgnoreCase) ||
+            speciesId.Equals("slime azul", StringComparison.OrdinalIgnoreCase) ||
+            speciesId.Equals("azul", StringComparison.OrdinalIgnoreCase))
             speciesId = "SLIME_001";
 
         if (_transformations.TryBegin(args.Player.Index, speciesId, out string message))
@@ -87,6 +136,8 @@ public sealed class MimicCommand
     private static void Help(TSPlayer player)
     {
         player.SendInfoMessage("Mimic — comandos:");
-        player.SendInfoMessage("/mimic especies | transformar slime | revertir | estado");
+        player.SendInfoMessage("/mimic slime azul — transformarte en Slime Azul");
+        player.SendInfoMessage("/mimic transformar <especie> | especies | revertir | estado");
+        player.SendInfoMessage("Las habilidades del Slime se activan automáticamente al detectar enemigos y al aterrizar.");
     }
 }
