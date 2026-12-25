@@ -9,6 +9,7 @@ on:
       - phase-4/**
       - phase-5/**
       - phase-6/**
+      - phase-7/**
   pull_request:
     branches:
       - main
@@ -17,6 +18,8 @@ on:
       - phase-3/**
       - phase-4/**
       - phase-5/**
+      - phase-6/**
+      - phase-7/**
   workflow_dispatch:
 
 permissions:
