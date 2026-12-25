@@ -12,11 +12,13 @@ namespace Mimic.Species.Slime;
 public sealed class SlimeCombatController
 {
     private readonly SlimeCombatSettings _settings;
+    private readonly GelCoreController? _core;
     private readonly Dictionary<(int Player, string Ability), int> _cooldowns = new();
 
-    public SlimeCombatController(SlimeCombatSettings? settings = null)
+    public SlimeCombatController(SlimeCombatSettings? settings = null, GelCoreController? core = null)
     {
         _settings = settings ?? new SlimeCombatSettings();
+        _core = core;
         _settings.Validate();
     }
 
@@ -25,6 +27,7 @@ public sealed class SlimeCombatController
         if (!CanCast(playerIndex, sessions, "gel", _settings.GelOrbCooldownTicks, out Player player, out message))
             return false;
 
+        if (!TryPayEnergy(playerIndex, out message)) return false;
         SpawnFriendlyProjectile(player, _settings.GelOrbProjectileType,
             GetFacingDirection(player) * _settings.ProjectileSpeed, _settings.GelOrbDamage, 2f);
         StartCooldown(playerIndex, "gel", _settings.GelOrbCooldownTicks);
@@ -37,6 +40,7 @@ public sealed class SlimeCombatController
         if (!CanCast(playerIndex, sessions, "espinas", _settings.ThornCooldownTicks, out Player player, out message))
             return false;
 
+        if (!TryPayEnergy(playerIndex, out message)) return false;
         FireThorns(player);
         StartCooldown(playerIndex, "espinas", _settings.ThornCooldownTicks);
         message = $"Disparaste {_settings.ThornCount} espinas gelatinosas.";
@@ -48,6 +52,7 @@ public sealed class SlimeCombatController
         if (!CanCast(playerIndex, sessions, "impacto", _settings.SlamCooldownTicks, out Player player, out message))
             return false;
 
+        if (!TryPayEnergy(playerIndex, out message)) return false;
         int hits = ApplySlam(player);
         StartCooldown(playerIndex, "impacto", _settings.SlamCooldownTicks);
         message = hits == 0
@@ -75,16 +80,22 @@ public sealed class SlimeCombatController
             if (IsReady(session.PlayerIndex, "gel") &&
                 TryGetDirection(player.Center, target.Center, out Vector2 aim))
             {
-                SpawnFriendlyProjectile(player, _settings.GelOrbProjectileType,
-                    aim * _settings.ProjectileSpeed, _settings.GelOrbDamage, 2f);
-                StartCooldown(session.PlayerIndex, "gel", _settings.GelOrbCooldownTicks);
+                if (_core is null || _core.TryConsume(session.PlayerIndex, _core.AbilityCost))
+                {
+                    SpawnFriendlyProjectile(player, _settings.GelOrbProjectileType,
+                        aim * _settings.ProjectileSpeed, _settings.GelOrbDamage, 2f);
+                    StartCooldown(session.PlayerIndex, "gel", _settings.GelOrbCooldownTicks);
+                }
             }
 
             if (Vector2.DistanceSquared(player.Center, target.Center) <= 180f * 180f &&
                 IsReady(session.PlayerIndex, "espinas"))
             {
-                FireThorns(player);
-                StartCooldown(session.PlayerIndex, "espinas", _settings.ThornCooldownTicks);
+                if (_core is null || _core.TryConsume(session.PlayerIndex, _core.AbilityCost))
+                {
+                    FireThorns(player);
+                    StartCooldown(session.PlayerIndex, "espinas", _settings.ThornCooldownTicks);
+                }
             }
         }
     }
@@ -101,8 +112,11 @@ public sealed class SlimeCombatController
         if (player is null || !player.active || player.dead)
             return;
 
-        ApplySlam(player);
-        StartCooldown(playerIndex, "impacto", _settings.SlamCooldownTicks);
+        if (_core is null || _core.TryConsume(playerIndex, _core.AbilityCost))
+        {
+            ApplySlam(player);
+            StartCooldown(playerIndex, "impacto", _settings.SlamCooldownTicks);
+        }
     }
 
     public void Update(IReadOnlyCollection<TransformationSession> sessions)
@@ -217,6 +231,15 @@ public sealed class SlimeCombatController
 
         message = string.Empty;
         return true;
+    }
+
+    private bool TryPayEnergy(int playerIndex, out string message)
+    {
+        if (_core is null || _core.TryConsume(playerIndex, _core.AbilityCost))
+            return true;
+
+        message = $"Energía insuficiente. Esta habilidad cuesta {_core.AbilityCost:0.#} unidades.";
+        return false;
     }
 
     private void StartCooldown(int playerIndex, string ability, int ticks) =>
