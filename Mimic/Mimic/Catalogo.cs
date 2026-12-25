@@ -6,7 +6,6 @@ using TShockAPI;
 
 namespace Mimic;
 
-/// <summary>Habilidad compleja (p. ej. de un jefe). Se registra por nombre y se cita en "modulos".</summary>
 public interface IMimicModule
 {
     string Nombre { get; }
@@ -23,17 +22,20 @@ public static class Modulos
 }
 
 internal sealed record Temporal(string Nombre, int Buff, int Duracion, int Cooldown, bool Reaplicar);
-
 internal sealed record Mimico(string Id, string Nombre, Color? Color, int[] Permanentes,
-    int UmbralPct, int[] BuffsUmbral, Temporal? Temporal, IMimicModule[] Modulos);
+    int UmbralPct, int[] BuffsUmbral, Temporal? Temporal, IMimicModule[] Modulos,
+    int VanityHead, bool VolatileGelatin, bool InmunidadSlimes, bool InmunidadSangrado);
 
-// ---- Formato de Mimic.json ----
 internal sealed class RazaJson
 {
     public Dictionary<string, string> Nombre { get; set; } = new();
     public string[]? Alias { get; set; }
     public string? Npc { get; set; }
     public string? Color { get; set; }
+    public string? VanityHead { get; set; }
+    public bool VolatileGelatin { get; set; }
+    public bool InmunidadSlimes { get; set; }
+    public bool InmunidadSangrado { get; set; }
     public Dictionary<string, RazaJson>? Variantes { get; set; }
     public string[]? EfectosPermanentes { get; set; }
     public UmbralJson? EfectosUmbral { get; set; }
@@ -58,7 +60,6 @@ internal sealed class TemporalJson
 internal sealed class Catalogo
 {
     public const int TicksPorSegundo = 60;
-
     public static readonly JsonSerializerOptions Opciones = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
@@ -71,16 +72,13 @@ internal sealed class Catalogo
     private readonly Dictionary<string, Mimico> _porId = new();
     private readonly Dictionary<string, Mimico> _porNombre = new();
     public List<string> Lista { get; } = new();
-
     public Mimico? PorId(string id) => _porId.GetValueOrDefault(id);
     public Mimico? Buscar(string texto) => _porNombre.GetValueOrDefault(Normalizar(texto));
 
-    /// <summary>Sin mayúsculas, tildes, espacios ni guiones.</summary>
     private static string Normalizar(string texto)
     {
         const string conTilde = "áéíóúüñ", sinTilde = "aeiouun";
-        return string.Concat(texto.ToLowerInvariant()
-            .Where(c => c is not (' ' or '_' or '-'))
+        return string.Concat(texto.ToLowerInvariant().Where(c => c is not (' ' or '_' or '-'))
             .Select(c => conTilde.IndexOf(c) is var i && i >= 0 ? sinTilde[i] : c));
     }
 
@@ -92,11 +90,9 @@ internal sealed class Catalogo
             using var destino = File.Create(ruta);
             origen.CopyTo(destino);
         }
-
         var razas = JsonSerializer.Deserialize<Dictionary<string, RazaJson>>(File.ReadAllText(ruta), Opciones)
                     ?? throw new InvalidDataException("Mimic.json está vacío.");
         var catalogo = new Catalogo();
-
         foreach (var (id, raza) in razas)
         {
             try
@@ -105,62 +101,59 @@ internal sealed class Catalogo
                 nombres.AddRange(raza.Nombre.Values);
                 nombres.AddRange(raza.Alias ?? []);
                 catalogo.Agregar(id, raza, null, nombres);
-
                 var variantes = raza.Variantes ?? new();
                 foreach (var (clave, variante) in variantes)
                 {
                     var propios = nombres.Select(n => $"{n} {clave}")
-                        .Concat(variante.Nombre.Values)
-                        .Concat(variante.Alias ?? []);
+                        .Concat(variante.Nombre.Values).Concat(variante.Alias ?? []);
                     catalogo.Agregar($"{id}/{clave}", variante, raza, propios);
                 }
-
                 var titulo = raza.Nombre.GetValueOrDefault("es", id);
                 catalogo.Lista.Add(variantes.Count == 0 ? titulo : $"{titulo} ({string.Join(", ", variantes.Keys)})");
             }
-            catch (Exception ex)
-            {
-                TShock.Log.ConsoleError($"[Mimic] Raza '{id}' omitida: {ex.Message}");
-            }
+            catch (Exception ex) { TShock.Log.ConsoleError($"[Mimic] Raza '{id}' omitida: {ex.Message}"); }
         }
         return catalogo;
     }
 
-    // Una variante hereda de su raza todo lo que no redefine.
     private void Agregar(string id, RazaJson r, RazaJson? padre, IEnumerable<string> nombres)
     {
         var npc = r.Npc ?? padre?.Npc;
         if (npc != null && typeof(NPCID).GetField(npc, BindingFlags.Public | BindingFlags.Static) == null)
             TShock.Log.ConsoleError($"[Mimic] Aviso: NPC '{npc}' no existe en NPCID ({id}).");
-
         var umbral = r.EfectosUmbral ?? padre?.EfectosUmbral;
         var temp = r.EfectosTemporizados ?? padre?.EfectosTemporizados;
-
         Temporal? temporal = null;
         if (temp != null && Buff(temp.Buff, id) is { } buff)
             temporal = new Temporal(temp.Buff, buff, temp.DuracionSeg * TicksPorSegundo,
                 temp.CooldownSeg * TicksPorSegundo, temp.ReaplicarTrasEsquivar);
-
         var modulos = new List<IMimicModule>();
         foreach (var nombre in r.Modulos ?? padre?.Modulos ?? [])
         {
             if (Modulos.Obtener(nombre) is { } modulo) modulos.Add(modulo);
             else TShock.Log.ConsoleError($"[Mimic] Aviso: módulo '{nombre}' no registrado ({id}).");
         }
-
         var color = r.Color ?? padre?.Color;
-        var mimico = new Mimico(
-            id,
-            r.Nombre.GetValueOrDefault("es") ?? nombres.First(),
+        var vanity = r.VanityHead ?? padre?.VanityHead;
+        int vanityId = vanity == null ? 0 : ItemId(vanity, id);
+        var mimico = new Mimico(id, r.Nombre.GetValueOrDefault("es") ?? nombres.First(),
             color == null ? null : AColor(color),
             Buffs(r.EfectosPermanentes ?? padre?.EfectosPermanentes ?? [], id),
             umbral?.UmbralVidaPct ?? (temporal != null ? 25 : 0),
-            Buffs(umbral?.Buffs ?? [], id),
-            temporal,
-            modulos.ToArray());
-
+            Buffs(umbral?.Buffs ?? [], id), temporal, modulos.ToArray(), vanityId,
+            r.VolatileGelatin || (padre?.VolatileGelatin ?? false),
+            r.InmunidadSlimes || (padre?.InmunidadSlimes ?? false),
+            r.InmunidadSangrado || (padre?.InmunidadSangrado ?? false));
         _porId[id] = mimico;
         foreach (var n in nombres) _porNombre[Normalizar(n)] = mimico;
+    }
+
+    private static int ItemId(string nombre, string raza)
+    {
+        var campo = typeof(ItemID).GetField(nombre, BindingFlags.Public | BindingFlags.Static);
+        if (campo?.GetValue(null) is IConvertible valor) return Convert.ToInt32(valor);
+        TShock.Log.ConsoleError($"[Mimic] Vanity '{nombre}' no válido ({raza}); se omite.");
+        return 0;
     }
 
     private static int? Buff(string nombre, string raza)
@@ -179,6 +172,5 @@ internal sealed class Catalogo
         int v = Convert.ToInt32(hex.TrimStart('#'), 16);
         return new Color((v >> 16) & 255, (v >> 8) & 255, v & 255);
     }
-
     public static string AHex(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
 }

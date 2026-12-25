@@ -1,12 +1,15 @@
 {
-  // Slime Azul y Esqueleto: efectos de tu especificación. El resto son propuestas editables.
+  // Apariencias y rasgos temáticos. vanity_head usa nombres de ItemID de Terraria.
   "slime": {
     "nombre": { "es": "Slime", "en": "Slime" },
     "npc": "BlueSlime",
     "color": "#3C6EF0",
+    "vanity_head": "KingSlimeMask",
+    "volatile_gelatin": true,
+    "inmunidad_slimes": true,
     "efectos_permanentes": ["Regeneration"],
     "variantes": {
-      "azul":  { "nombre": { "es": "Slime Azul", "en": "Blue Slime" } },
+      "azul": { "nombre": { "es": "Slime Azul", "en": "Blue Slime" } },
       "verde": { "nombre": { "es": "Slime Verde", "en": "Green Slime" }, "npc": "GreenSlime", "color": "#3CC850" }
     }
   },
@@ -19,39 +22,43 @@
   "esqueleto": {
     "nombre": { "es": "Esqueleto", "en": "Skeleton" },
     "npc": "Skeleton", "color": "#C8C8B4",
+    "vanity_head": "SkeletonMask",
     "efectos_umbral": { "umbral_vida_pct": 25, "buffs": ["Ironskin", "Endurance"] },
     "efectos_temporizados": {
-      "buff": "ShadowDodge",
-      "duracion_seg": 30,
-      "cooldown_seg": 15,            // cuenta cuando terminan los 30 s
-      "reaplicar_tras_esquivar": true // false = un solo esquive
+      "buff": "ShadowDodge", "duracion_seg": 30, "cooldown_seg": 15,
+      "reaplicar_tras_esquivar": true
     }
   },
   "zombi": {
     "nombre": { "es": "Zombi", "en": "Zombie" },
-    "npc": "Zombie", "color": "#6E8C5A",
+    "npc": "Zombie", "color": "#A4B58A",
+    "inmunidad_sangrado": true,
     "efectos_permanentes": ["Ironskin"]
   },
   "ojo_demoniaco": {
     "nombre": { "es": "Ojo Demoníaco", "en": "Demon Eye" },
     "npc": "DemonEye", "color": "#C83232",
+    "vanity_head": "DemonEyeMask",
     "efectos_permanentes": ["NightOwl", "Hunter"]
   },
   "devorador_de_almas": {
     "nombre": { "es": "Devorador de Almas", "en": "Eater of Souls" },
     "npc": "EaterofSouls", "color": "#785096",
+    "vanity_head": "EaterOfWorldsMask",
     "efectos_permanentes": ["Featherfall", "Thorns"]
   },
   "murcielago": {
     "nombre": { "es": "Murciélago de Cueva", "en": "Cave Bat" },
     "alias": ["murcielago", "bat"],
     "npc": "CaveBat", "color": "#78553C",
+    "vanity_head": "BatMask",
     "efectos_permanentes": ["Featherfall", "Shine"]
   },
   "abejon": {
     "nombre": { "es": "Abejón", "en": "Hornet" },
     "alias": ["avispón"],
     "npc": "Hornet", "color": "#E6BE1E",
+    "vanity_head": "BeeMask",
     "efectos_permanentes": ["Swiftness", "Thorns"]
   }
 }
