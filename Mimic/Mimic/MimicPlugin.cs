@@ -28,6 +28,17 @@ public sealed class MimicPlugin : TerrariaPlugin
         public long FinTemporal;
         public long ProximoPulso;
         public int VanityOriginal;
+        public bool ReboteHabilitado = true;
+        public long ProximoCambioVariante;
+        public long ProximaHabilidad;
+        public long ProximoRebote;
+        public long ProximoBurst;
+        public long FinImpulso;
+        public long FinGuardia;
+        public long UltimoPolvo;
+        public int CicloArcoiris;
+        public bool PisotonPendiente;
+        public readonly List<int> SlimeMinions = new();
     }
 
     private sealed record Guardado(string Mimic, string[] Originales, int VanityOriginal = 0);
@@ -108,7 +119,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         switch (sub)
         {
             case "":
-                jugador.SendInfoMessage("Uso: /mimic <enemigo> [variante] | off | list | reload | give <jugador> <enemigo>");
+                jugador.SendInfoMessage("Uso: /mimic <enemigo> [variante] | skill 1|2 | rebote on|off | off | list | reload | give <jugador> <enemigo>");
                 break;
             case "list":
                 jugador.SendInfoMessage("Enemigos: " + string.Join(", ", _catalogo.Lista));
@@ -119,6 +130,30 @@ public sealed class MimicPlugin : TerrariaPlugin
             case "give":
                 if (Exigir(jugador, PermisoAdmin)) Dar(jugador, p);
                 break;
+            case "skill":
+            case "habilidad":
+                if (!jugador.RealPlayer || !_estados.TryGetValue(jugador.Index, out var estadoSkill)
+                    || !EsFamiliaSlime(estadoSkill.Mimico.Id))
+                    jugador.SendErrorMessage("Necesitas una imitación Slime activa para usar habilidades.");
+                else
+                {
+                    int slot = p.Count > 1 && int.TryParse(p[1], out var parsedSlot) ? parsedSlot : 1;
+                    ActivarHabilidadSlime(jugador, estadoSkill, slot);
+                }
+                break;
+            case "rebote":
+            case "bounce":
+                if (!jugador.RealPlayer || !_estados.TryGetValue(jugador.Index, out var estadoRebote)
+                    || !EsFamiliaSlime(estadoRebote.Mimico.Id))
+                    jugador.SendErrorMessage("Necesitas una imitación Slime activa.");
+                else if (p.Count < 2 || (p[1] != "on" && p[1] != "off"))
+                    jugador.SendInfoMessage("Uso: /mimic rebote on|off");
+                else
+                {
+                    estadoRebote.ReboteHabilitado = p[1] == "on";
+                    jugador.SendSuccessMessage($"Rebote {(estadoRebote.ReboteHabilitado ? "activado" : "desactivado")}.");
+                }
+                break;
             case "off":
                 if (!jugador.RealPlayer) jugador.SendErrorMessage("Solo para jugadores.");
                 else if (Desactivar(jugador)) jugador.SendSuccessMessage("Mimic desactivado.");
@@ -128,6 +163,10 @@ public sealed class MimicPlugin : TerrariaPlugin
                 if (!jugador.RealPlayer) { jugador.SendErrorMessage("Solo para jugadores."); break; }
                 var mimico = _catalogo.Buscar(string.Join(" ", p));
                 if (mimico == null) jugador.SendErrorMessage("Ese enemigo no existe. Usa /mimic list.");
+                else if (_estados.TryGetValue(jugador.Index, out var actual)
+                    && EsFamiliaSlime(actual.Mimico.Id) && EsFamiliaSlime(mimico.Id)
+                    && actual.Mimico.Id != mimico.Id && _tick < actual.ProximoCambioVariante)
+                    jugador.SendErrorMessage($"Cambio de variante en cooldown: {(actual.ProximoCambioVariante - _tick) / 60.0:0.0} s.");
                 else { Activar(jugador, mimico); jugador.SendSuccessMessage($"Ahora imitas a: {mimico.Nombre}"); }
                 break;
         }
@@ -189,7 +228,14 @@ public sealed class MimicPlugin : TerrariaPlugin
 
         _guardados[jugador.Name] = new Guardado(mimico.Id, originales, vanityOriginal);
         Guardar();
-        var estado = new Estado { Mimico = mimico, VanityOriginal = vanityOriginal };
+        var estado = new Estado
+        {
+            Mimico = mimico,
+            VanityOriginal = vanityOriginal,
+            ProximoCambioVariante = habiaActivo && previo != null
+                && EsFamiliaSlime(previo.Mimico.Id) && EsFamiliaSlime(mimico.Id)
+                ? _tick + 150 : 0
+        };
         _estados[jugador.Index] = estado;
         Pintar(jugador, mimico);
         AplicarVanity(jugador, mimico.VanityHead, vanityOriginal);
@@ -212,6 +258,7 @@ public sealed class MimicPlugin : TerrariaPlugin
 
     private void Detener(TSPlayer jugador, Estado estado)
     {
+        LimpiarSlimeMinions(estado);
         CortarTemporal(jugador.Name, estado);
         LimpiarRasgos(jugador.TPlayer, estado.Mimico);
         foreach (var modulo in estado.Mimico.Modulos) modulo.AlDesactivar(jugador);
@@ -307,6 +354,11 @@ public sealed class MimicPlugin : TerrariaPlugin
             self.buffImmune[BuffID.Bleeding] = true;
         if (estado.Mimico.Vuelo)
             AplicarVuelo(self);
+        if (EsFamiliaSlime(estado.Mimico.Id))
+        {
+            if (estado.FinImpulso > _tick) self.AddBuff(ResolverBuff("Swiftness", BuffID.Swiftness), 2);
+            if (estado.FinGuardia > _tick) EstablecerNoRetroceso(self, true);
+        }
     }
 
     private double AlRecibirDano(On.Terraria.Player.orig_Hurt orig, Player self,
@@ -317,13 +369,33 @@ public sealed class MimicPlugin : TerrariaPlugin
         {
             if (self != null && self.whoAmI >= 0 && self.whoAmI < Main.maxPlayers
                 && _estados.TryGetValue(self.whoAmI, out var estado)
+                && EsFamiliaSlime(estado.Mimico.Id) && !pvp && EsDanoCaida(damageSource))
+                return 0d;
+            if (self != null && self.whoAmI >= 0 && self.whoAmI < Main.maxPlayers
+                && _estados.TryGetValue(self.whoAmI, out estado)
                 && estado.Mimico.InmunidadSlimes && !pvp
                 && EsDanoDeSlime(damageSource))
                 return 0d;
         }
         catch (Exception ex) { TShock.Log.ConsoleError($"[Mimic] Error al evaluar inmunidad Slime: {ex.Message}"); }
-        return orig(self, damageSource, Damage, hitDirection, pvp, quiet, crit, cooldownCounter, dodgeable);
+        double recibido = orig(self, damageSource, Damage, hitDirection, pvp, quiet, crit, cooldownCounter, dodgeable);
+        if (self != null && self.whoAmI >= 0 && self.whoAmI < Main.maxPlayers
+            && _estados.TryGetValue(self.whoAmI, out var golpeado)
+            && EsFamiliaSlime(golpeado.Mimico.Id)
+            && EsVariante(golpeado.Mimico.Id, "mother", "baby")
+            && Damage >= Math.Max(10, self.statLifeMax2 / 12)
+            && _tick >= golpeado.ProximoBurst)
+        {
+            golpeado.ProximoBurst = _tick + 240;
+            golpeado.FinImpulso = _tick + 120;
+            self.velocity.X += hitDirection == 0 ? 0f : -Math.Sign(hitDirection) * 3.5f;
+            CrearPolvoSlime(self, VarianteSlime(golpeado.Mimico.Id), 16);
+        }
+        return recibido;
     }
+
+    private static bool EsDanoCaida(PlayerDeathReason source) =>
+        source.SourceOtherIndex == 0 || source.SourceOtherIndex == 3;
 
     private static bool EsDanoDeSlime(PlayerDeathReason source)
     {
@@ -352,6 +424,326 @@ public sealed class MimicPlugin : TerrariaPlugin
         return typeof(NPCID).GetFields(BindingFlags.Public | BindingFlags.Static)
             .Any(f => f.FieldType == typeof(int) && f.GetValue(null) is int id && id == npcType
                 && f.Name.Contains("Slime", StringComparison.OrdinalIgnoreCase));
+    }
+
+
+    private static bool EsFamiliaSlime(string id) =>
+        id.Equals("slime", StringComparison.OrdinalIgnoreCase)
+        || id.StartsWith("slime/", StringComparison.OrdinalIgnoreCase)
+        || id.Equals("lava_slime", StringComparison.OrdinalIgnoreCase);
+
+    private static string VarianteSlime(string id) =>
+        id.Contains('/') ? id[(id.LastIndexOf('/') + 1)..] :
+        id.Equals("lava_slime", StringComparison.OrdinalIgnoreCase) ? "lava" : "base";
+
+    private static bool EsVariante(string id, params string[] variantes) =>
+        variantes.Contains(VarianteSlime(id), StringComparer.OrdinalIgnoreCase);
+
+    private void ActualizarSlime(TSPlayer jugador, Estado estado)
+    {
+        var p = jugador.TPlayer;
+        string variante = VarianteSlime(estado.Mimico.Id);
+
+        // Rebote de servidor: sólo ante contacto vertical descendente con suelo.
+        if (estado.ReboteHabilitado && _tick >= estado.ProximoRebote
+            && p.collideY && p.velocity.Y == 0f && p.oldVelocity.Y >= 2.0f)
+        {
+            float fuerza = variante is "king" or "queen" ? 8.8f : variante == "pinky" ? 8.0f : 7.2f;
+            p.velocity.Y = -fuerza;
+            estado.ProximoRebote = _tick + 42;
+            CrearPolvoSlime(p, variante, variante is "king" or "queen" ? 18 : 10);
+            if (variante == "lava") AplicarPulsoNpc(p, 100f, 3.0f, "OnFire", 90);
+            else if (variante is "king" or "queen") AplicarPulsoNpc(p, 160f, 5.0f, "Slimed", 60);
+            else if (variante == "rainbow") LimpiarDebuffsMenores(p);
+        }
+
+        if (variante == "rainbow" && _tick - estado.UltimoPolvo >= 24)
+        {
+            estado.UltimoPolvo = _tick;
+            estado.CicloArcoiris = (estado.CicloArcoiris + 1) % 3;
+            CrearPolvoSlime(p, estado.CicloArcoiris == 0 ? "pinky" :
+                estado.CicloArcoiris == 1 ? "verde" : "azul", 2);
+        }
+
+        if (variante is "spiked_jungle" or "spiked_ice" or "spiked_cave"
+            && p.collideY && p.velocity.Y == 0f)
+            EstablecerNoRetroceso(p, true);
+
+        ActualizarSlimeMinions(estado, p);
+    }
+
+    private void ActivarHabilidadSlime(TSPlayer jugador, Estado estado, int slot)
+    {
+        if (slot is < 1 or > 2)
+        {
+            jugador.SendErrorMessage("Uso: /mimic skill 1|2");
+            return;
+        }
+        if (_tick < estado.ProximaHabilidad)
+        {
+            jugador.SendErrorMessage($"Habilidad en cooldown: {(estado.ProximaHabilidad - _tick) / 60.0:0.0} s.");
+            return;
+        }
+
+        estado.ProximaHabilidad = _tick + 150; // cooldown compartido de 2,5 s
+        Player p = jugador.TPlayer;
+        string v = VarianteSlime(estado.Mimico.Id);
+        if (slot == 1)
+        {
+            switch (v)
+            {
+                case "mother":
+                    InvocarSlimeSenuelos(jugador, estado, 2);
+                    break;
+                case "lava":
+                    DispararSlime(p, "FireArrow", new Vector2(p.direction * 7.5f, -4.0f), 22);
+                    break;
+                case "dungeon":
+                    p.velocity.Y = Math.Max(p.velocity.Y, 13f);
+                    estado.PisotonPendiente = true;
+                    break;
+                case "spiked_jungle":
+                case "spiked_ice":
+                case "spiked_cave":
+                    DispararAbanicoSlime(p, v == "spiked_ice" ? "IceBolt" : "SpikyBall", 5, 18);
+                    break;
+                case "illuminant":
+                    AplicarPulsoNpc(p, 170f, 2.0f, "Confused", 90);
+                    CrearPolvoSlime(p, v, 22);
+                    break;
+                case "rainbow":
+                    string[] arco = ["WoodenArrowFriendly", "FireArrow", "IceBolt"];
+                    DispararSlime(p, arco[estado.CicloArcoiris % arco.Length],
+                        new Vector2(p.direction * 8f, -1.5f), 20);
+                    estado.CicloArcoiris = (estado.CicloArcoiris + 1) % 3;
+                    CrearPolvoSlime(p, "rainbow", 14);
+                    break;
+                case "queen":
+                case "king":
+                    p.velocity.Y = Math.Max(p.velocity.Y, 14f);
+                    estado.PisotonPendiente = true;
+                    CrearPolvoSlime(p, v, 16);
+                    break;
+                case "pinky":
+                    p.velocity.Y = -9.0f;
+                    p.velocity.X += p.direction * 2.4f;
+                    CrearPolvoSlime(p, v, 12);
+                    break;
+                case "baby":
+                    DashSlime(p, 9.0f);
+                    break;
+                default:
+                    p.velocity.Y = -9.0f;
+                    p.velocity.X += p.direction * 1.8f;
+                    CrearPolvoSlime(p, v, 10);
+                    break;
+            }
+        }
+        else
+        {
+            switch (v)
+            {
+                case "mother":
+                case "baby":
+                    AplicarPulsoNpc(p, 150f, 5.0f, "Slimed", 90);
+                    CrearPolvoSlime(p, v, 18);
+                    break;
+                case "lava":
+                    AplicarPulsoNpc(p, 115f, 2.5f, "OnFire", 120);
+                    CrearPolvoSlime(p, v, 18);
+                    break;
+                case "dungeon":
+                    estado.FinGuardia = _tick + 120;
+                    jugador.SetBuff(ResolverBuff("Ironskin", BuffID.Ironskin), 120);
+                    jugador.SetBuff(ResolverBuff("Endurance", BuffID.Endurance), 120);
+                    break;
+                case "spiked_jungle":
+                case "spiked_ice":
+                case "spiked_cave":
+                    estado.FinGuardia = _tick + 150;
+                    jugador.SetBuff(ResolverBuff("Thorns", BuffID.Thorns), 150);
+                    break;
+                case "illuminant":
+                case "pinky":
+                    DashSlime(p, 10.5f);
+                    CrearPolvoSlime(p, v, 12);
+                    break;
+                case "rainbow":
+                    LimpiarDebuffsMenores(p);
+                    CrearPolvoSlime(p, v, 20);
+                    break;
+                case "queen":
+                case "king":
+                    DashSlime(p, 12f);
+                    CrearPolvoSlime(p, v, 16);
+                    break;
+                default:
+                    AplicarPulsoNpc(p, 100f, 3.0f, "Slimed", 90);
+                    CrearPolvoSlime(p, v, 10);
+                    break;
+            }
+        }
+        jugador.SendInfoMessage($"Habilidad Slime {(slot == 1 ? "principal" : "secundaria")} activada.");
+    }
+
+    private static void DashSlime(Player p, float fuerza)
+    {
+        Vector2 destino = p.position + new Vector2(p.direction * 64f, 0f);
+        if (!Collision.SolidCollision(destino, p.width, p.height))
+        {
+            p.velocity.X = p.direction * fuerza;
+            if (p.velocity.Y > 2f) p.velocity.Y = 2f;
+        }
+    }
+
+    private static void DispararAbanicoSlime(Player p, string proyectil, int cantidad, int dano)
+    {
+        for (int i = 0; i < cantidad; i++)
+        {
+            float offset = (i - (cantidad - 1) / 2f) * 0.28f;
+            DispararSlime(p, proyectil, new Vector2(p.direction * 8f, offset * 8f), dano);
+        }
+    }
+
+    private static void DispararSlime(Player p, string nombre, Vector2 velocidad, int dano)
+    {
+        int tipo = ResolverId(typeof(ProjectileID), nombre, ProjectileID.WoodenArrowFriendly);
+        int index = Projectile.NewProjectile(p.GetSource_FromThis(), p.Center, velocidad,
+            tipo, dano, 2.0f, p.whoAmI);
+        if (index >= 0 && index < Main.maxProjectiles)
+        {
+            var proyectil = Main.projectile[index];
+            proyectil.friendly = true;
+            proyectil.hostile = false;
+            proyectil.netUpdate = true;
+        }
+    }
+
+    private static void InvocarSlimeSenuelos(TSPlayer jugador, Estado estado, int cantidad)
+    {
+        LimpiarSlimeMinions(estado);
+        Player p = jugador.TPlayer;
+        for (int i = 0; i < cantidad; i++)
+        {
+            int x = (int)(p.Center.X + (i == 0 ? -28 : 28));
+            int y = (int)(p.Center.Y - 20);
+            int idx = NPC.NewNPC(p.GetSource_FromThis(), x, y, NPCID.BabySlime);
+            if (idx < 0 || idx >= Main.maxNPCs) continue;
+            NPC npc = Main.npc[idx];
+            npc.friendly = true;
+            npc.damage = 0;
+            npc.lifeMax = 35;
+            npc.life = 35;
+            npc.defense = 0;
+            npc.aiStyle = -1;
+            npc.timeLeft = 180;
+            npc.velocity = new Vector2(i == 0 ? -1f : 1f, -2f);
+            npc.netUpdate = true;
+            estado.SlimeMinions.Add(idx);
+            NetMessage.SendData(MessageID.SyncNPC, -1, -1, null, idx);
+        }
+        CrearPolvoSlime(p, VarianteSlime(estado.Mimico.Id), 16);
+    }
+
+    private static void ActualizarSlimeMinions(Estado estado, Player p)
+    {
+        for (int i = estado.SlimeMinions.Count - 1; i >= 0; i--)
+        {
+            int idx = estado.SlimeMinions[i];
+            if (idx < 0 || idx >= Main.maxNPCs || !Main.npc[idx].active)
+            {
+                estado.SlimeMinions.RemoveAt(i);
+                continue;
+            }
+            NPC npc = Main.npc[idx];
+            Vector2 destino = p.Center + new Vector2((i % 2 == 0 ? -34f : 34f), -18f);
+            Vector2 delta = destino - npc.Center;
+            npc.velocity = delta.Length() > 100f ? Vector2.Normalize(delta) * 5f : delta * 0.08f;
+            npc.timeLeft = Math.Min(npc.timeLeft, 180);
+            npc.netUpdate = true;
+        }
+    }
+
+    private static void LimpiarSlimeMinions(Estado estado)
+    {
+        foreach (int idx in estado.SlimeMinions)
+        {
+            if (idx < 0 || idx >= Main.maxNPCs) continue;
+            NPC npc = Main.npc[idx];
+            if (!npc.active) continue;
+            npc.active = false;
+            npc.netUpdate = true;
+            NetMessage.SendData(MessageID.SyncNPC, -1, -1, null, idx);
+        }
+        estado.SlimeMinions.Clear();
+    }
+
+    private static void AplicarPulsoNpc(Player p, float radio, float fuerza, string buff, int duracion)
+    {
+        int buffId = ResolverBuff(buff, 0);
+        float radio2 = radio * radio;
+        foreach (NPC npc in Main.npc)
+        {
+            if (!npc.active || npc.friendly || npc.lifeMax <= 5
+                || Vector2.DistanceSquared(p.Center, npc.Center) > radio2) continue;
+            Vector2 delta = npc.Center - p.Center;
+            if (delta.LengthSquared() < 1f) delta = new Vector2(p.direction, -0.2f);
+            npc.velocity += Vector2.Normalize(delta) * fuerza;
+            if (buffId > 0) npc.AddBuff(buffId, duracion);
+            npc.netUpdate = true;
+        }
+    }
+
+    private static void CrearPolvoSlime(Player p, string variante, int cantidad)
+    {
+        string nombre = variante switch
+        {
+            "verde" or "spiked_jungle" => "GreenTorch",
+            "pinky" or "queen" => "PinkTorch",
+            "lava" => "Lava",
+            "azul" or "king" or "base" => "BlueTorch",
+            "illuminant" or "rainbow" => "RainbowMk2",
+            "spiked_ice" => "IceTorch",
+            _ => "PurpleTorch"
+        };
+        int dust = ResolverId(typeof(DustID), nombre, DustID.BlueTorch);
+        for (int i = 0; i < cantidad; i++)
+        {
+            float vx = Main.rand.NextFloat(-2.6f, 2.6f);
+            float vy = Main.rand.NextFloat(-2.8f, 1.8f);
+            Dust.NewDust(p.position, p.width, p.height, dust, vx, vy, 80, default, 1.1f);
+        }
+    }
+
+    private static void LimpiarDebuffsMenores(Player p)
+    {
+        foreach (string nombre in new[] { "Poisoned", "Bleeding", "OnFire", "Darkness" })
+        {
+            int id = ResolverBuff(nombre, 0);
+            if (id > 0) p.ClearBuff(id);
+        }
+    }
+
+    private static int ResolverBuff(string nombre, int fallback) =>
+        ResolverId(typeof(BuffID), nombre, fallback);
+
+    private static int ResolverId(Type tipo, string nombre, int fallback)
+    {
+        var campo = tipo.GetField(nombre, BindingFlags.Public | BindingFlags.Static);
+        return campo?.GetValue(null) is IConvertible v ? Convert.ToInt32(v) : fallback;
+    }
+
+    private static void EstablecerNoRetroceso(Player p, bool valor)
+    {
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        var campo = typeof(Player).GetField("noKnockback", flags);
+        if (campo?.FieldType == typeof(bool)) campo.SetValue(p, valor);
+        else
+        {
+            var propiedad = typeof(Player).GetProperty("noKnockback", flags);
+            if (propiedad?.PropertyType == typeof(bool) && propiedad.CanWrite)
+                propiedad.SetValue(p, valor);
+        }
     }
 
     private void Guardar()
@@ -411,6 +803,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         var p = jugador.TPlayer;
         if (jugador.Dead || p.dead || p.statLife <= 0)
         {
+            LimpiarSlimeMinions(estado);
             CortarTemporal(jugador.Name, estado);
             estado.EstabaBajo = false;
             estado.ProximoPulso = 0;
@@ -418,6 +811,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         }
 
         AplicarRasgos(p, estado.Mimico);
+        if (EsFamiliaSlime(estado.Mimico.Id)) ActualizarSlime(jugador, estado);
         var m = estado.Mimico;
         bool bajo = m.UmbralPct > 0 && p.statLife * 100 <= p.statLifeMax * m.UmbralPct;
         if (bajo && !estado.EstabaBajo && m.Temporal is { } t
