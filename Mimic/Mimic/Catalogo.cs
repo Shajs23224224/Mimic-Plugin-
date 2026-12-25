@@ -24,7 +24,7 @@ public static class Modulos
 internal sealed record Temporal(string Nombre, int Buff, int Duracion, int Cooldown, bool Reaplicar);
 internal sealed record Mimico(string Id, string Nombre, Color? Color, int[] Permanentes,
     int UmbralPct, int[] BuffsUmbral, Temporal? Temporal, IMimicModule[] Modulos,
-    int VanityHead, bool VolatileGelatin, bool InmunidadSlimes, bool InmunidadSangrado, bool Vuelo);
+    int VanityHead, int VanityDye, bool VolatileGelatin, bool InmunidadSlimes, bool InmunidadSangrado, bool Vuelo);
 
 internal sealed class RazaJson
 {
@@ -33,6 +33,7 @@ internal sealed class RazaJson
     public string? Npc { get; set; }
     public string? Color { get; set; }
     public string? VanityHead { get; set; }
+    public string? VanityDye { get; set; }
     public bool VolatileGelatin { get; set; }
     public bool InmunidadSlimes { get; set; }
     public bool InmunidadSangrado { get; set; }
@@ -137,11 +138,13 @@ internal sealed class Catalogo
         var color = r.Color ?? padre?.Color;
         var vanity = r.VanityHead ?? padre?.VanityHead;
         int vanityId = vanity == null ? 0 : ItemId(vanity, id);
+        var vanityDye = r.VanityDye ?? padre?.VanityDye;
+        int vanityDyeId = vanityDye == null ? 0 : ItemId(vanityDye, id);
         var mimico = new Mimico(id, r.Nombre.GetValueOrDefault("es") ?? nombres.First(),
             color == null ? null : AColor(color),
             Buffs(r.EfectosPermanentes ?? padre?.EfectosPermanentes ?? [], id),
             umbral?.UmbralVidaPct ?? (temporal != null ? 25 : 0),
-            Buffs(umbral?.Buffs ?? [], id), temporal, modulos.ToArray(), vanityId,
+            Buffs(umbral?.Buffs ?? [], id), temporal, modulos.ToArray(), vanityId, vanityDyeId,
             r.VolatileGelatin || (padre?.VolatileGelatin ?? false),
             r.InmunidadSlimes || (padre?.InmunidadSlimes ?? false),
             r.InmunidadSangrado || (padre?.InmunidadSangrado ?? false), r.Vuelo || (padre?.Vuelo ?? false));
