@@ -17,6 +17,7 @@
     "nombre": { "es": "Lava Slime", "en": "Lava Slime" },
     "alias": ["slime de lava"],
     "npc": "LavaSlime", "color": "#F06414",
+    "vanity_head": "MoltenHelmet",
     "efectos_permanentes": ["ObsidianSkin"]
   },
   "esqueleto": {
@@ -32,6 +33,7 @@
   "zombi": {
     "nombre": { "es": "Zombi", "en": "Zombie" },
     "npc": "Zombie", "color": "#A4B58A",
+    "vanity_head": "ZombieMask",
     "inmunidad_sangrado": true,
     "efectos_permanentes": ["Ironskin"]
   },
@@ -39,7 +41,8 @@
     "nombre": { "es": "Ojo Demoníaco", "en": "Demon Eye" },
     "npc": "DemonEye", "color": "#C83232",
     "vanity_head": "DemonEyeMask",
-    "efectos_permanentes": ["NightOwl", "Hunter"]
+    "vuelo": true,
+    "efectos_permanentes": ["Featherfall", "NightOwl", "Hunter"]
   },
   "devorador_de_almas": {
     "nombre": { "es": "Devorador de Almas", "en": "Eater of Souls" },
