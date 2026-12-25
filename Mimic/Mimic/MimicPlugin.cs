@@ -74,7 +74,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         ServerApi.Hooks.NetGreetPlayer.Register(this, AlEntrar);
         PlayerHooks.PlayerPostLogin += AlIniciarSesion;
         On.Terraria.Player.Hurt += AlRecibirDano;
-        On.Terraria.Player.AddBuff += AlAgregarBuff;
+        On.Terraria.Player.ResetEffects += AlResetEffects;
         if (VolatileGelatinField == null && VolatileGelatinProperty == null)
             TShock.Log.ConsoleError("[Mimic] La versión de Terraria no expone volatileGelatin; se desactiva la réplica automática del accesorio.");
     }
@@ -89,7 +89,7 @@ public sealed class MimicPlugin : TerrariaPlugin
             ServerApi.Hooks.NetGreetPlayer.Deregister(this, AlEntrar);
             PlayerHooks.PlayerPostLogin -= AlIniciarSesion;
             On.Terraria.Player.Hurt -= AlRecibirDano;
-            On.Terraria.Player.AddBuff -= AlAgregarBuff;
+            On.Terraria.Player.ResetEffects -= AlResetEffects;
         }
         base.Dispose(disposing);
     }
@@ -287,19 +287,18 @@ public sealed class MimicPlugin : TerrariaPlugin
         catch (Exception ex) { TShock.Log.ConsoleError($"[Mimic] No se pudo alternar Volatile Gelatin: {ex.Message}"); }
     }
 
-    private void AlAgregarBuff(On.Terraria.Player.orig_AddBuff orig, Player self, int type, int timeToAdd, bool quiet)
+    private void AlResetEffects(On.Terraria.Player.orig_ResetEffects orig, Player self)
     {
-        if (type == BuffID.Bleeding && self != null && self.whoAmI >= 0
-            && _estados.TryGetValue(self.whoAmI, out var estado) && estado.Mimico.InmunidadSangrado)
-            return;
-        orig(self, type, timeToAdd, quiet);
+        orig(self);
+        if (self != null && self.whoAmI >= 0
+            && _estados.TryGetValue(self.whoAmI, out var estado)
+            && estado.Mimico.InmunidadSangrado)
+            self.buffImmune[BuffID.Bleeding] = true;
     }
 
     private double AlRecibirDano(On.Terraria.Player.orig_Hurt orig, Player self,
         PlayerDeathReason damageSource, int Damage, int hitDirection, bool pvp = false,
-        bool quiet = false, bool crit = false, int cooldownCounter = -1, bool dodgeable = true,
-        float armorPenetration = 0f, float scalingArmorPenetration = 0f,
-        float knockback = 4.5f)
+        bool quiet = false, bool crit = false, int cooldownCounter = -1, bool dodgeable = true)
     {
         try
         {
@@ -310,8 +309,7 @@ public sealed class MimicPlugin : TerrariaPlugin
                 return 0d;
         }
         catch (Exception ex) { TShock.Log.ConsoleError($"[Mimic] Error al evaluar inmunidad Slime: {ex.Message}"); }
-        return orig(self, damageSource, Damage, hitDirection, pvp, quiet, cooldownCounter,
-            dodgeable, armorPenetration, scalingArmorPenetration, knockback);
+        return orig(self, damageSource, Damage, hitDirection, pvp, quiet, crit, cooldownCounter, dodgeable);
     }
 
     private static bool EsDanoDeSlime(PlayerDeathReason source)
