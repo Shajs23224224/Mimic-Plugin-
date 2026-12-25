@@ -1,0 +1,21 @@
+{
+  "SchemaVersion": 1,
+  "Plugin": {
+    "Enabled": true,
+    "RequirePermission": "mimic.use",
+    "DebugLogging": false
+  },
+  "Transformation": {
+    "AllowDuringCombat": false,
+    "ClearOnDeath": true,
+    "ClearOnDisconnect": true,
+    "RestoreOnPluginUnload": true
+  },
+  "Species": {
+    "SLIME_001": {
+      "Enabled": true,
+      "DisplayName": "Slime azul",
+      "VisualAdapter": "deferred"
+    }
+  }
+}
