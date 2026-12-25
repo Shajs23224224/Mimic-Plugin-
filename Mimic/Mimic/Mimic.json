@@ -8,7 +8,7 @@
     "npc": "BlueSlime",
     "color": "#3C6EF0",
     "vanity_head": "KingSlimeMask",
-    "volatile_gelatin": true,
+    "volatile_gelatin": false,
     "inmunidad_slimes": true,
     "efectos_permanentes": [
       "Regeneration"
@@ -145,7 +145,8 @@
         "efectos_permanentes": [
           "Endurance",
           "Regeneration"
-        ]
+        ],
+        "volatile_gelatin": true
       },
       "king": {
         "nombre": {
@@ -157,7 +158,8 @@
         "efectos_permanentes": [
           "Endurance",
           "Regeneration"
-        ]
+        ],
+        "volatile_gelatin": true
       }
     }
   },
@@ -175,7 +177,8 @@
     "efectos_permanentes": [
       "ObsidianSkin"
     ],
-    "inmunidad_slimes": true
+    "inmunidad_slimes": true,
+    "volatile_gelatin": false
   },
   "esqueleto": {
     "nombre": {
