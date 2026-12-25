@@ -129,7 +129,7 @@ public sealed class SlimeCloneController
             List<CloneState> list = _clones[owner];
             foreach (CloneState clone in list.ToArray())
             {
-                if (!IsTrackedNpc(clone.NpcIndex))
+                if (!IsTrackedNpc(clone))
                 {
                     list.Remove(clone);
                     continue;
@@ -159,7 +159,7 @@ public sealed class SlimeCloneController
         if (_clones.TryGetValue(ownerIndex, out List<CloneState>? list))
         {
             foreach (CloneState clone in list)
-                if (IsTrackedNpc(clone.NpcIndex))
+                if (IsTrackedNpc(clone))
                     Deactivate(Main.npc[clone.NpcIndex]);
             _clones.Remove(ownerIndex);
         }
@@ -194,6 +194,9 @@ public sealed class SlimeCloneController
         npc.defense = 0;
         npc.aiStyle = -1;
         npc.target = ownerIndex;
+        // Reserve an AI slot as an ownership marker so a recycled NPC slot
+        // can never cause Mimic to move or deactivate an unrelated creature.
+        npc.ai[3] = OwnershipMarker(ownerIndex);
         npc.timeLeft = _settings.CloneLifetimeTicks;
         npc.netUpdate = true;
 
@@ -304,7 +307,17 @@ public sealed class SlimeCloneController
         return true;
     }
 
-    private static bool IsTrackedNpc(int index) => index >= 0 && index < Main.maxNPCs;
+    private static float OwnershipMarker(int ownerIndex) => -(ownerIndex + 1);
+
+    private static bool IsTrackedNpc(CloneState clone)
+    {
+        if (clone.NpcIndex < 0 || clone.NpcIndex >= Main.maxNPCs)
+            return false;
+
+        NPC npc = Main.npc[clone.NpcIndex];
+        return npc.active && npc.type == NPCID.BlueSlime && npc.aiStyle == -1 &&
+            Math.Abs(npc.ai[3] - OwnershipMarker(clone.OwnerIndex)) < 0.01f;
+    }
 
     private static void Deactivate(NPC npc)
     {

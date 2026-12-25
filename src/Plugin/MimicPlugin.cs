@@ -40,7 +40,7 @@ public sealed class MimicPlugin : TerrariaPlugin
 
         _transformations = new TransformationManager(_species, new DeferredVisualAdapter());
         _slimeMovement = new GelatinousMovementController();
-        _gelCore = new GelCoreController();
+        _gelCore = new GelCoreController(persistence: new GelCorePersistence(TShock.DB));
         _slimeClones = new SlimeCloneController();
         _slimeCombat = new SlimeCombatController(core: _gelCore);
         _slimeMovement.Landed += OnSlimeLanded;
@@ -59,6 +59,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         if (_transformations is null || _slimeMovement is null || _slimeCombat is null)
             return;
 
+        _transformations.PruneInactiveSessions();
         IReadOnlyCollection<TransformationSession> sessions = _transformations.ActiveSessions;
         _slimeMovement.Update(sessions);
         _gelCore?.Update(sessions);

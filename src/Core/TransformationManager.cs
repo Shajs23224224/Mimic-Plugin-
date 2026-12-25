@@ -93,6 +93,16 @@ public sealed class TransformationManager
         return true;
     }
 
+    public void PruneInactiveSessions()
+    {
+        foreach (int playerIndex in _active.Keys.ToArray())
+        {
+            if (playerIndex < 0 || playerIndex >= Main.maxPlayers ||
+                !Main.player[playerIndex].active || Main.player[playerIndex].dead)
+                _active.Remove(playerIndex);
+        }
+    }
+
     public bool TryGetSession(int playerIndex, out TransformationSession session) =>
         _active.TryGetValue(playerIndex, out session!);
 
