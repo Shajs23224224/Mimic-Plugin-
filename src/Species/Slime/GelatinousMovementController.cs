@@ -55,7 +55,7 @@ public sealed class GelatinousMovementController
             return;
 
         Player player = Main.player[playerIndex];
-        if (player is not null && player.active && state.CapturedOriginalFlags)
+        if (player is not null && state.CapturedOriginalFlags)
             player.noFallDmg = state.OriginalNoFallDamage;
     }
 
