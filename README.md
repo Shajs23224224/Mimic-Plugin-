@@ -9,6 +9,7 @@ Plugin independiente para TShock 6.2.1, diseñado para complementar ORIGINS sin 
 - Fase 3: habilidades de combate del Slime desarrolladas; validación en servidor pendiente.
 - Fase 4: clonación celular, clones visuales/de combate y Núcleo Gelatinoso desarrollados; validación en servidor pendiente.
 - Fase 5: persistencia SQLite por UUID, limpieza de estado y endurecimiento del ciclo de vida; validación en servidor pendiente.
+- Fase 6: proxy visual Slime server-side y comando de jugador sin permiso administrativo; validación en servidor pendiente.
 - Primera especie: `SLIME_001`.
 
 ## Compilación
