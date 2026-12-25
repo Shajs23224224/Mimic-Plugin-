@@ -235,6 +235,7 @@ public sealed class SlimeCombatController
 
     private bool TryPayEnergy(int playerIndex, out string message)
     {
+        message = string.Empty;
         if (_core is null || _core.TryConsume(playerIndex, _core.AbilityCost))
             return true;
 
