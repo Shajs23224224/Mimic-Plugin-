@@ -1,4 +1,5 @@
 using Mimic.Core;
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
 
@@ -42,7 +43,11 @@ public sealed class SlimeCombatController
         for (int i = 0; i < _settings.ThornCount; i++)
         {
             float angle = -half + _settings.ThornSpreadRadians * i;
-            Vector2 velocity = forward.RotatedBy(angle) * (_settings.ProjectileSpeed * 0.9f);
+            float cosine = MathF.Cos(angle);
+            float sine = MathF.Sin(angle);
+            Vector2 rotated = new(forward.X * cosine - forward.Y * sine,
+                forward.X * sine + forward.Y * cosine);
+            Vector2 velocity = rotated * (_settings.ProjectileSpeed * 0.9f);
             SpawnFriendlyProjectile(player, _settings.ThornProjectileType, velocity,
                 _settings.ThornDamage, 1.5f);
         }
