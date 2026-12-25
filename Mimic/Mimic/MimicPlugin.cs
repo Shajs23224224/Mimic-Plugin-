@@ -74,6 +74,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         ServerApi.Hooks.NetGreetPlayer.Register(this, AlEntrar);
         PlayerHooks.PlayerPostLogin += AlIniciarSesion;
         On.Terraria.Player.Hurt += AlRecibirDano;
+        On.Terraria.Player.AddBuff += AlAgregarBuff;
         if (VolatileGelatinField == null && VolatileGelatinProperty == null)
             TShock.Log.ConsoleError("[Mimic] La versión de Terraria no expone volatileGelatin; se desactiva la réplica automática del accesorio.");
     }
@@ -88,6 +89,7 @@ public sealed class MimicPlugin : TerrariaPlugin
             ServerApi.Hooks.NetGreetPlayer.Deregister(this, AlEntrar);
             PlayerHooks.PlayerPostLogin -= AlIniciarSesion;
             On.Terraria.Player.Hurt -= AlRecibirDano;
+            On.Terraria.Player.AddBuff -= AlAgregarBuff;
         }
         base.Dispose(disposing);
     }
@@ -190,7 +192,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         var estado = new Estado { Mimico = mimico, VanityOriginal = vanityOriginal };
         _estados[jugador.Index] = estado;
         Pintar(jugador, mimico);
-        AplicarVanity(jugador, mimico.VanityHead);
+        AplicarVanity(jugador, mimico.VanityHead, vanityOriginal);
         AplicarRasgos(jugador.TPlayer, mimico);
         foreach (var modulo in mimico.Modulos) modulo.AlActivar(jugador);
     }
@@ -285,7 +287,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         catch (Exception ex) { TShock.Log.ConsoleError($"[Mimic] No se pudo alternar Volatile Gelatin: {ex.Message}"); }
     }
 
-    private double AlRecibirDano(On.Terraria.Player.orig_Hurt orig, Player self,
+    private void AlAgregarBuff(On.Terraria.Player.orig_AddBuff orig, Player self, int type, int timeToAdd, bool quiet, bool foodHack)\n    {\n        if (type == BuffID.Bleeding && self != null && self.whoAmI >= 0\n            && _estados.TryGetValue(self.whoAmI, out var estado) && estado.Mimico.InmunidadSangrado)\n            return;\n        orig(self, type, timeToAdd, quiet, foodHack);\n    }\n\n    private double AlRecibirDano(On.Terraria.Player.orig_Hurt orig, Player self,
         PlayerDeathReason damageSource, int Damage, int hitDirection, bool pvp = false,
         bool quiet = false, int cooldownCounter = -1, bool dodgeable = true,
         float armorPenetration = 0f, float scalingArmorPenetration = 0f, float knockback = 4.5f)
@@ -369,7 +371,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         if (_estados.TryGetValue(jugador.Index, out var estado))
         {
             Pintar(jugador, estado.Mimico);
-            AplicarVanity(jugador, estado.Mimico.VanityHead);
+            AplicarVanity(jugador, estado.Mimico.VanityHead, estado.VanityOriginal);
             AplicarRasgos(jugador.TPlayer, estado.Mimico);
         }
         else if (_guardados.TryGetValue(jugador.Name, out var g) && jugador.HasPermission(PermisoUsar)
