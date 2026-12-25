@@ -1,4 +1,5 @@
 using Mimic.Core;
+using Terraria;
 using TShockAPI;
 
 namespace Mimic.Species.Slime;
