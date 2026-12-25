@@ -140,6 +140,6 @@ public sealed class DeferredVisualAdapter : ITransformationVisualAdapter
     {
         Item item = player.armor[slot];
         NetMessage.SendData(MessageID.SyncEquipment, -1, -1, null,
-            player.whoAmI, slot, item.netID, item.prefix);
+            player.whoAmI, slot, item.type, item.prefix);
     }
 }
