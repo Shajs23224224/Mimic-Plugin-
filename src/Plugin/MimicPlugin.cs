@@ -44,8 +44,13 @@ public sealed class MimicPlugin : TerrariaPlugin
         _slimeClones = new SlimeCloneController();
         _slimeCombat = new SlimeCombatController(core: _gelCore);
         _slimeMovement.Landed += OnSlimeLanded;
+
         var handler = new MimicCommand(_species, _transformations, _slimeCombat, _gelCore, _slimeClones);
-        _command = new Command("mimic.use", handler.Handle, "mimic");
+
+        // Mimic is a player self-service command. The permission-free overload
+        // intentionally lets every connected player transform their own character.
+        // Administrative privileges and /sudo are not required.
+        _command = new Command(handler.Handle, "mimic");
         global::TShockAPI.Commands.ChatCommands.Add(_command);
 
         ServerApi.Hooks.GameUpdate.Register(this, OnGameUpdate);
