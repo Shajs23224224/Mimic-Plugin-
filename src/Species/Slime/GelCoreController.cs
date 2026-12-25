@@ -31,6 +31,15 @@ public sealed class GelCoreController
 
     public float GetEnergy(int playerIndex) => GetOrCreate(playerIndex).Energy;
 
+    public void TryRefund(int playerIndex, float amount)
+    {
+        if (amount <= 0 || !float.IsFinite(amount))
+            return;
+
+        CoreState state = GetOrCreate(playerIndex);
+        state.Energy = Math.Min(_settings.MaximumEnergy, state.Energy + amount);
+    }
+
     public bool TryConsume(int playerIndex, float amount)
     {
         if (amount < 0 || !float.IsFinite(amount))
