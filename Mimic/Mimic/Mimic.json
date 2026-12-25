@@ -60,5 +60,291 @@
     "npc": "Hornet", "color": "#E6BE1E",
     "vanity_head": "BeeMask",
     "efectos_permanentes": ["Swiftness", "Thorns"]
+  },
+  "goblin": {
+    "nombre": {
+      "es": "Duende",
+      "en": "Goblin"
+    },
+    "npc": "GoblinPeon",
+    "color": "#8B9B63",
+    "vanity_head": "GoblinMask",
+    "efectos_permanentes": [
+      "Swiftness"
+    ]
+  },
+  "harpia": {
+    "nombre": {
+      "es": "Harpía",
+      "en": "Harpy"
+    },
+    "npc": "Harpy",
+    "color": "#B7A9D6",
+    "vanity_head": "VikingHelmet",
+    "vuelo": true,
+    "efectos_permanentes": [
+      "Featherfall",
+      "Swiftness"
+    ]
+  },
+  "buitre": {
+    "nombre": {
+      "es": "Buitre",
+      "en": "Vulture"
+    },
+    "npc": "Vulture",
+    "color": "#9B805F",
+    "vanity_head": "FossilHelmet",
+    "efectos_permanentes": [
+      "Featherfall"
+    ]
+  },
+  "antlion": {
+    "nombre": {
+      "es": "Antlion",
+      "en": "Antlion"
+    },
+    "npc": "Antlion",
+    "color": "#C6A56B",
+    "vanity_head": "FossilHelmet",
+    "efectos_permanentes": [
+      "Swiftness"
+    ]
+  },
+  "piranha": {
+    "nombre": {
+      "es": "Piraña",
+      "en": "Piranha"
+    },
+    "npc": "Piranha",
+    "color": "#C65A45",
+    "vanity_head": "DivingHelmet",
+    "efectos_permanentes": [
+      "Gills",
+      "Swiftness"
+    ]
+  },
+  "tiburon": {
+    "nombre": {
+      "es": "Tiburón",
+      "en": "Shark"
+    },
+    "npc": "Shark",
+    "color": "#718A9B",
+    "vanity_head": "DivingHelmet",
+    "efectos_permanentes": [
+      "Gills",
+      "Swiftness"
+    ]
+  },
+  "espectro": {
+    "nombre": {
+      "es": "Espectro",
+      "en": "Wraith"
+    },
+    "npc": "Wraith",
+    "color": "#A4A0B9",
+    "vanity_head": "NecroHelmet",
+    "efectos_permanentes": [
+      "ObsidianSkin",
+      "NightOwl"
+    ]
+  },
+  "hombre_lobo": {
+    "nombre": {
+      "es": "Hombre lobo",
+      "en": "Werewolf"
+    },
+    "npc": "Werewolf",
+    "color": "#8D765E",
+    "vanity_head": "WolfMask",
+    "efectos_permanentes": [
+      "Swiftness",
+      "Ironskin"
+    ]
+  },
+  "unicornio": {
+    "nombre": {
+      "es": "Unicornio",
+      "en": "Unicorn"
+    },
+    "npc": "Unicorn",
+    "color": "#E6D5F2",
+    "vanity_head": "UnicornMask",
+    "efectos_permanentes": [
+      "Swiftness",
+      "Regeneration"
+    ]
+  },
+  "mimic": {
+    "nombre": {
+      "es": "Mímico",
+      "en": "Mimic"
+    },
+    "npc": "Mimic",
+    "color": "#8D6B45",
+    "vanity_head": "MimicMask",
+    "efectos_permanentes": [
+      "Ironskin",
+      "Thorns"
+    ]
+  },
+  "pixie": {
+    "nombre": {
+      "es": "Hada",
+      "en": "Pixie"
+    },
+    "npc": "Pixie",
+    "color": "#E9D77B",
+    "vanity_head": "WizardHat",
+    "vuelo": true,
+    "efectos_permanentes": [
+      "Featherfall",
+      "Shine"
+    ]
+  },
+  "golem_hielo": {
+    "nombre": {
+      "es": "Gólem de hielo",
+      "en": "Ice Golem"
+    },
+    "npc": "IceGolem",
+    "color": "#8BCBD8",
+    "vanity_head": "HallowedMask",
+    "efectos_permanentes": [
+      "Ironskin",
+      "Endurance"
+    ]
+  },
+  "lobo": {
+    "nombre": {
+      "es": "Lobo",
+      "en": "Wolf"
+    },
+    "npc": "Wolf",
+    "color": "#9B9690",
+    "vanity_head": "WolfMask",
+    "efectos_permanentes": [
+      "Swiftness"
+    ]
+  },
+  "medusa": {
+    "nombre": {
+      "es": "Medusa",
+      "en": "Medusa"
+    },
+    "npc": "Medusa",
+    "color": "#B2A16C",
+    "vanity_head": "JungleHat",
+    "efectos_permanentes": [
+      "Thorns",
+      "Ironskin"
+    ]
+  },
+  "golem_granito": {
+    "nombre": {
+      "es": "Gólem de granito",
+      "en": "Granite Golem"
+    },
+    "npc": "GraniteGolem",
+    "color": "#687F9C",
+    "vanity_head": "TurtleHelmet",
+    "efectos_permanentes": [
+      "Ironskin",
+      "Endurance"
+    ]
+  },
+  "elemental_arena": {
+    "nombre": {
+      "es": "Elemental de arena",
+      "en": "Sand Elemental"
+    },
+    "npc": "SandElemental",
+    "color": "#D8BD82",
+    "vanity_head": "ForbiddenMask",
+    "efectos_permanentes": [
+      "Sandstorm",
+      "Swiftness"
+    ]
+  },
+  "momia": {
+    "nombre": {
+      "es": "Momia",
+      "en": "Mummy"
+    },
+    "npc": "DarkMummy",
+    "color": "#C9B88D",
+    "vanity_head": "AncientNecroHelmet",
+    "efectos_permanentes": [
+      "Ironskin",
+      "ObsidianSkin"
+    ]
+  },
+  "armadura_poseida": {
+    "nombre": {
+      "es": "Armadura poseída",
+      "en": "Possessed Armor"
+    },
+    "npc": "PossessedArmor",
+    "color": "#8D9C7A",
+    "vanity_head": "GladiatorHelmet",
+    "efectos_permanentes": [
+      "Ironskin",
+      "Thorns"
+    ]
+  },
+  "wyvern": {
+    "nombre": {
+      "es": "Wyvern",
+      "en": "Wyvern"
+    },
+    "npc": "WyvernHead",
+    "color": "#7B9E8C",
+    "vanity_head": "DragonMask",
+    "vuelo": true,
+    "efectos_permanentes": [
+      "Featherfall",
+      "Swiftness"
+    ]
+  },
+  "golem": {
+    "nombre": {
+      "es": "Gólem",
+      "en": "Golem"
+    },
+    "npc": "Golem",
+    "color": "#B68B4D",
+    "vanity_head": "GolemMask",
+    "efectos_permanentes": [
+      "Ironskin",
+      "Endurance"
+    ]
+  },
+  "plantera": {
+    "nombre": {
+      "es": "Plantera",
+      "en": "Plantera"
+    },
+    "npc": "Plantera",
+    "color": "#8EBD4B",
+    "vanity_head": "PlanteraMask",
+    "efectos_permanentes": [
+      "Regeneration",
+      "Thorns"
+    ]
+  },
+  "abeja_reina": {
+    "nombre": {
+      "es": "Abeja reina",
+      "en": "Queen Bee"
+    },
+    "npc": "QueenBee",
+    "color": "#E7C94D",
+    "vanity_head": "QueenBeeMask",
+    "vuelo": true,
+    "efectos_permanentes": [
+      "Featherfall",
+      "Swiftness"
+    ]
   }
 }
