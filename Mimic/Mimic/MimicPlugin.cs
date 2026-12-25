@@ -314,40 +314,23 @@ public sealed class MimicPlugin : TerrariaPlugin
 
     private static bool EsDanoDeSlime(PlayerDeathReason source)
     {
-        var tipo = source.GetType();
-        int npcIndex = LeerIndice(source, tipo, "SourceNPCIndex");
-        if (npcIndex >= 0 && npcIndex < Main.maxNPCs)
+        // Terraria entrega la entidad causante real: NPC por contacto o proyectil.
+        if (source.TryGetCausingEntity(out Entity causante))
         {
-            var npc = Main.npc[npcIndex];
-            if (npc.active && EsNpcSlime(npc.type)) return true;
-        }
+            if (causante is NPC npc && npc.active && EsNpcSlime(npc.type))
+                return true;
 
-        int projectileIndex = LeerIndice(source, tipo, "SourceProjectileIndex");
-        if (projectileIndex >= 0 && projectileIndex < Main.maxProjectiles)
-        {
-            var projectile = Main.projectile[projectileIndex];
-            if (projectile.active)
+            if (causante is Projectile projectile && projectile.active)
             {
                 string? nombre = typeof(ProjectileID).GetFields(BindingFlags.Public | BindingFlags.Static)
-                    .FirstOrDefault(f => f.FieldType == typeof(int) && f.GetValue(null) is int id && id == projectile.type)?.Name;
+                    .FirstOrDefault(f => f.FieldType == typeof(int)
+                        && f.GetValue(null) is int id && id == projectile.type)?.Name;
                 if (nombre != null && (nombre.Contains("Slime", StringComparison.OrdinalIgnoreCase)
-                    || nombre.Contains("Gel", StringComparison.OrdinalIgnoreCase))) return true;
+                    || nombre.Contains("Gel", StringComparison.OrdinalIgnoreCase)))
+                    return true;
             }
         }
         return false;
-    }
-
-    private static int LeerIndice(object source, Type tipo, string nombre)
-    {
-        try
-        {
-            var miembro = tipo.GetProperty(nombre, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            if (miembro?.GetValue(source) is int p) return p;
-            var campo = tipo.GetField(nombre, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            if (campo?.GetValue(source) is int c) return c;
-        }
-        catch { }
-        return -1;
     }
 
     private static bool EsNpcSlime(int npcType)
