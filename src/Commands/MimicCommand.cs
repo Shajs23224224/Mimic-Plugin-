@@ -9,12 +9,17 @@ public sealed class MimicCommand
     private readonly SpeciesRegistry _species;
     private readonly TransformationManager _transformations;
     private readonly SlimeCombatController _slimeCombat;
+    private readonly GelCoreController _gelCore;
+    private readonly SlimeCloneController _slimeClones;
 
-    public MimicCommand(SpeciesRegistry species, TransformationManager transformations, SlimeCombatController slimeCombat)
+    public MimicCommand(SpeciesRegistry species, TransformationManager transformations,
+        SlimeCombatController slimeCombat, GelCoreController gelCore, SlimeCloneController slimeClones)
     {
         _species = species;
         _transformations = transformations;
         _slimeCombat = slimeCombat;
+        _gelCore = gelCore;
+        _slimeClones = slimeClones;
     }
 
     public void Handle(CommandArgs args)
@@ -51,6 +56,34 @@ public sealed class MimicCommand
             case "habilidad":
             case "ability":
                 CastAbility(args);
+                break;
+            case "dividir":
+            case "division":
+                if (_slimeClones.TryDivide(args.Player.Index, _transformations.ActiveSessions, _gelCore, out string divisionMessage))
+                    args.Player.SendSuccessMessage(divisionMessage);
+                else
+                    args.Player.SendErrorMessage(divisionMessage);
+                break;
+            case "clon":
+                if (args.Parameters.Count < 2 || !args.Parameters[1].Equals("visual", StringComparison.OrdinalIgnoreCase))
+                {
+                    args.Player.SendInfoMessage("Uso: /mimic clon visual");
+                    return;
+                }
+                if (_slimeClones.TryCreateVisualClone(args.Player.Index, _transformations.ActiveSessions, _gelCore, out string cloneMessage))
+                    args.Player.SendSuccessMessage(cloneMessage);
+                else
+                    args.Player.SendErrorMessage(cloneMessage);
+                break;
+            case "energia":
+            case "energy":
+                if (!_transformations.TryGetSession(args.Player.Index, out TransformationSession energySession) ||
+                    !energySession.SpeciesId.Equals("SLIME_001", StringComparison.OrdinalIgnoreCase))
+                {
+                    args.Player.SendErrorMessage("El Núcleo Gelatinoso requiere una transformación Slime activa.");
+                    return;
+                }
+                args.Player.SendInfoMessage($"Núcleo Gelatinoso: {_gelCore.GetEnergy(args.Player.Index):0.#}/{_gelCore.MaximumEnergy:0.#} energía | Clones: {_slimeClones.GetCloneCount(args.Player.Index)}.");
                 break;
             case "revertir":
             case "revert":
@@ -138,6 +171,7 @@ public sealed class MimicCommand
         player.SendInfoMessage("Mimic — comandos:");
         player.SendInfoMessage("/mimic slime azul — transformarte en Slime Azul");
         player.SendInfoMessage("/mimic transformar <especie> | especies | revertir | estado");
+        player.SendInfoMessage("/mimic dividir | clon visual | energia");
         player.SendInfoMessage("Las habilidades del Slime se activan automáticamente al detectar enemigos y al aterrizar.");
     }
 }

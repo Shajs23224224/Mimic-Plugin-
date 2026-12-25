@@ -16,6 +16,8 @@ public sealed class MimicPlugin : TerrariaPlugin
     private TransformationManager? _transformations;
     private GelatinousMovementController? _slimeMovement;
     private SlimeCombatController? _slimeCombat;
+    private GelCoreController? _gelCore;
+    private SlimeCloneController? _slimeClones;
 
     public override string Name => "Mimic";
     public override string Author => "Shajs23224224";
@@ -38,9 +40,11 @@ public sealed class MimicPlugin : TerrariaPlugin
 
         _transformations = new TransformationManager(_species, new DeferredVisualAdapter());
         _slimeMovement = new GelatinousMovementController();
-        _slimeCombat = new SlimeCombatController();
+        _gelCore = new GelCoreController();
+        _slimeClones = new SlimeCloneController();
+        _slimeCombat = new SlimeCombatController(core: _gelCore);
         _slimeMovement.Landed += OnSlimeLanded;
-        var handler = new MimicCommand(_species, _transformations, _slimeCombat);
+        var handler = new MimicCommand(_species, _transformations, _slimeCombat, _gelCore, _slimeClones);
         _command = new Command("mimic.use", handler.Handle, "mimic");
         global::TShockAPI.Commands.ChatCommands.Add(_command);
 
@@ -57,6 +61,8 @@ public sealed class MimicPlugin : TerrariaPlugin
 
         IReadOnlyCollection<TransformationSession> sessions = _transformations.ActiveSessions;
         _slimeMovement.Update(sessions);
+        _gelCore?.Update(sessions);
+        _slimeClones?.Update(sessions);
         _slimeCombat.Update(sessions);
         _slimeCombat.UpdateAutonomous(sessions);
     }
@@ -81,10 +87,14 @@ public sealed class MimicPlugin : TerrariaPlugin
 
             _slimeMovement?.Clear();
             _slimeCombat?.Clear();
+            _slimeClones?.Clear();
+            _gelCore?.Clear();
             _transformations?.ClearAll();
             _command = null;
             _slimeMovement = null;
             _slimeCombat = null;
+            _slimeClones = null;
+            _gelCore = null;
             _transformations = null;
             _species = null;
         }
