@@ -95,6 +95,8 @@ public sealed class MimicPlugin : TerrariaPlugin
     {
         if (disposing)
         {
+            foreach (var estado in _estados.Values) LimpiarSlimeMinions(estado);
+            _estados.Clear();
             if (_comando != null) Commands.ChatCommands.Remove(_comando);
             ServerApi.Hooks.GameUpdate.Deregister(this, AlActualizar);
             ServerApi.Hooks.ServerLeave.Deregister(this, AlSalir);
@@ -475,6 +477,12 @@ public sealed class MimicPlugin : TerrariaPlugin
             p.velocity.Y = -fuerza;
             estado.ProximoRebote = _tick + 42;
             CrearPolvoSlime(p, variante, variante is "king" or "queen" ? 18 : 10);
+            if (estado.PisotonPendiente)
+            {
+                AplicarPulsoNpc(p, variante is "king" or "queen" ? 190f : 145f,
+                    variante is "king" or "queen" ? 6.0f : 4.5f, "Confused", 45);
+                estado.PisotonPendiente = false;
+            }
             if (variante == "lava") AplicarPulsoNpc(p, 100f, 3.0f, "OnFire", 90);
             else if (variante is "king" or "queen") AplicarPulsoNpc(p, 160f, 5.0f, "Slimed", 60);
             else if (variante == "rainbow") LimpiarDebuffsMenores(p);
@@ -490,6 +498,8 @@ public sealed class MimicPlugin : TerrariaPlugin
 
         if (variante is "spiked_jungle" or "spiked_ice" or "spiked_cave"
             && EstaEnSuelo(p) && p.velocity.Y == 0f)
+            EstablecerNoRetroceso(p, true);
+        if (variante is "king" or "queen" && EstaEnSuelo(p))
             EstablecerNoRetroceso(p, true);
 
         ActualizarSlimeMinions(estado, p);
@@ -638,7 +648,7 @@ public sealed class MimicPlugin : TerrariaPlugin
     private static void DispararSlime(Player p, string nombre, Vector2 velocidad, int dano)
     {
         int tipo = ResolverId(typeof(ProjectileID), nombre, ProjectileID.WoodenArrowFriendly);
-        int index = Projectile.NewProjectile(new EntitySource_Misc("MimicSlime"), p.Center, velocidad,
+        int index = Projectile.NewProjectile(new EntitySource_DebugCommand("MimicSlime"), p.Center, velocidad,
             tipo, dano, 2.0f, p.whoAmI);
         if (index >= 0 && index < Main.maxProjectiles)
         {
@@ -657,7 +667,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         {
             int x = (int)(p.Center.X + (i == 0 ? -28 : 28));
             int y = (int)(p.Center.Y - 20);
-            int idx = NPC.NewNPC(new EntitySource_Misc("MimicSlime"), x, y, NPCID.BabySlime);
+            int idx = NPC.NewNPC(new EntitySource_DebugCommand("MimicSlime"), x, y, NPCID.BabySlime);
             if (idx < 0 || idx >= Main.maxNPCs) continue;
             NPC npc = Main.npc[idx];
             npc.friendly = true;
@@ -808,6 +818,7 @@ public sealed class MimicPlugin : TerrariaPlugin
     private void AlSalir(LeaveEventArgs args) => Seguro(() =>
     {
         if (!_estados.Remove(args.Who, out var estado)) return;
+        LimpiarSlimeMinions(estado);
         var jugador = TShock.Players[args.Who];
         if (jugador != null) Detener(jugador, estado);
     });
