@@ -61,7 +61,7 @@ public sealed class MimicPlugin : TerrariaPlugin
     public override string Name => "Mimic";
     public override string Author => "Yamasha";
     public override string Description => "Imita la apariencia y habilidades de enemigos.";
-    public override Version Version => new(1, 2, 0);
+    public override Version Version => new(1, 3, 0);
 
     public MimicPlugin(Main game) : base(game) { }
 
