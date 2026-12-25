@@ -42,7 +42,7 @@ public sealed class MimicPlugin : TerrariaPlugin
         _slimeMovement.Landed += OnSlimeLanded;
         var handler = new MimicCommand(_species, _transformations, _slimeCombat);
         _command = new Command("mimic.use", handler.Handle, "mimic");
-        TShockAPI.global::TShockAPI.Commands.ChatCommands.Add(_command);
+        global::TShockAPI.Commands.ChatCommands.Add(_command);
 
         ServerApi.Hooks.GameUpdate.Register(this, OnGameUpdate);
 
@@ -74,7 +74,7 @@ public sealed class MimicPlugin : TerrariaPlugin
             ServerApi.Hooks.GameUpdate.Deregister(this, OnGameUpdate);
 
             if (_command is not null)
-                TShockAPI.global::TShockAPI.Commands.ChatCommands.Remove(_command);
+                global::TShockAPI.Commands.ChatCommands.Remove(_command);
 
             if (_slimeMovement is not null)
                 _slimeMovement.Landed -= OnSlimeLanded;
