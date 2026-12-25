@@ -1,7 +1,6 @@
 using Mimic.Core;
 using Microsoft.Xna.Framework;
 using Terraria;
-using Terraria.DataStructures;
 
 namespace Mimic.Species.Slime;
 
@@ -147,12 +146,7 @@ public sealed class SlimeCombatController
                 Vector2.DistanceSquared(center, npc.Center) > _settings.SlamRadiusPixels * _settings.SlamRadiusPixels)
                 continue;
 
-            HitInfo hitInfo = npc.CalculateHitInfo(
-                _settings.SlamDamage, direction, crit: false, knockBack: 5f,
-                damageType: null, damageVariation: false);
-            npc.StrikeNPC(hitInfo);
-            if (Main.netMode != 0)
-                NetMessage.SendStrikeNPC(npc, hitInfo);
+            npc.StrikeNPC(_settings.SlamDamage, 5f, direction, false);
             hits++;
         }
         return hits;
@@ -234,7 +228,7 @@ public sealed class SlimeCombatController
     private static void SpawnFriendlyProjectile(Player player, int projectileType,
         Vector2 velocity, int damage, float knockback)
     {
-        int index = Projectile.NewProjectile(new EntitySource_Misc("Mimic"),
+        int index = Projectile.NewProjectile(null!,
             player.Center.X, player.Center.Y, velocity.X, velocity.Y,
             projectileType, damage, knockback, player.whoAmI);
 
