@@ -1,6 +1,7 @@
 using Mimic.Core;
 using Terraria;
 using Terraria.ID;
+using Terraria.DataStructures;
 
 namespace Mimic.Visual;
 
@@ -34,10 +35,10 @@ public sealed class DeferredVisualAdapter : ITransformationVisualAdapter
 
         int oldBuffIndex = player.FindBuffIndex(BuffID.Invisibility);
         int originalInvisibilityTime = oldBuffIndex >= 0 ? player.buffTime[oldBuffIndex] : 0;
-        // Use the stable positional overload exposed by the pinned
-        // Terraria 1.4.5.8 API; EntitySource_Misc is not present in this
-        // TShock/OTAPI reference set.
+        // NPC.NewNPC in Terraria 1.4.5.8 requires an IEntitySource.
+        // The player is the parent of this server-created visual proxy.
         int npcIndex = NPC.NewNPC(
+            new EntitySource_Parent(player),
             (int)player.position.X,
             (int)player.position.Y,
             NPCID.BlueSlime);
