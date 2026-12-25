@@ -68,7 +68,7 @@
     },
     "npc": "GoblinPeon",
     "color": "#8B9B63",
-    "vanity_head": "GoblinMask",
+    "vanity_head": "VikingHelmet",
     "efectos_permanentes": [
       "Swiftness"
     ]
@@ -183,7 +183,7 @@
     },
     "npc": "Mimic",
     "color": "#8D6B45",
-    "vanity_head": "MimicMask",
+    "vanity_head": "GoldHelmet",
     "efectos_permanentes": [
       "Ironskin",
       "Thorns"
@@ -263,7 +263,7 @@
     "color": "#D8BD82",
     "vanity_head": "ForbiddenMask",
     "efectos_permanentes": [
-      "Sandstorm",
+      "Featherfall",
       "Swiftness"
     ]
   },
@@ -300,7 +300,7 @@
     },
     "npc": "WyvernHead",
     "color": "#7B9E8C",
-    "vanity_head": "DragonMask",
+    "vanity_head": "VikingHelmet",
     "vuelo": true,
     "efectos_permanentes": [
       "Featherfall",
