@@ -12,6 +12,8 @@ public sealed record GelatinousMovementSettings
     public float LandingCompression { get; init; } = 0.28f;
     public float StretchOnRise { get; init; } = 0.16f;
     public float MaximumFallSpeed { get; init; } = 10f;
+    public float LandingBounceFactor { get; init; } = 0.22f;
+    public float MaximumLandingBounce { get; init; } = 3.2f;
 
     public void Validate()
     {
@@ -19,7 +21,8 @@ public sealed record GelatinousMovementSettings
             MaximumHorizontalSpeed <= 0 || GroundFriction is <= 0 or > 1 ||
             JumpVelocity <= 0 || MinimumJumpIntervalTicks < 1 ||
             LandingCompression is < 0 or > 0.8f ||
-            StretchOnRise is < 0 or > 0.8f || MaximumFallSpeed <= 0)
+            StretchOnRise is < 0 or > 0.8f || MaximumFallSpeed <= 0 ||
+            LandingBounceFactor is < 0 or > 1 || MaximumLandingBounce < 0)
             throw new InvalidOperationException("La configuración de movimiento gelatinoso contiene valores fuera de rango.");
     }
 }
