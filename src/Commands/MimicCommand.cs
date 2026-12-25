@@ -43,7 +43,10 @@ public sealed class MimicCommand
                     args.Player.SendErrorMessage("Uso: /mimic transformar <especie>");
                     return;
                 }
-                Transform(args, args.Parameters[1]);
+                Transform(args, string.Join(" ", args.Parameters.Skip(1)));
+                break;
+            case "slime":
+                Transform(args, "SLIME_001");
                 break;
             case "habilidad":
             case "ability":
@@ -109,7 +112,9 @@ public sealed class MimicCommand
     private void Transform(CommandArgs args, string speciesId)
     {
         // Friendly command alias; the registry keeps its stable internal ID.
-        if (speciesId.Equals("slime", StringComparison.OrdinalIgnoreCase))
+        if (speciesId.Equals("slime", StringComparison.OrdinalIgnoreCase) ||
+            speciesId.Equals("slime azul", StringComparison.OrdinalIgnoreCase) ||
+            speciesId.Equals("azul", StringComparison.OrdinalIgnoreCase))
             speciesId = "SLIME_001";
 
         if (_transformations.TryBegin(args.Player.Index, speciesId, out string message))
@@ -131,6 +136,8 @@ public sealed class MimicCommand
     private static void Help(TSPlayer player)
     {
         player.SendInfoMessage("Mimic — comandos:");
-        player.SendInfoMessage("/mimic especies | transformar slime | habilidad <gel|espinas|impacto> | revertir | estado");
+        player.SendInfoMessage("/mimic slime azul — transformarte en Slime Azul");
+        player.SendInfoMessage("/mimic transformar <especie> | especies | revertir | estado");
+        player.SendInfoMessage("Las habilidades del Slime se activan automáticamente al detectar enemigos y al aterrizar.");
     }
 }
