@@ -15,7 +15,12 @@ public sealed class GelCoreController
         public float Energy;
         public int RegenTicks;
         public int SaveTicks;
-        public CoreState(float energy) => Energy = energy;
+        public string PlayerUuid { get; }
+        public CoreState(float energy, string playerUuid)
+        {
+            Energy = energy;
+            PlayerUuid = playerUuid;
+        }
     }
 
     private readonly GelCoreSettings _settings;
@@ -114,7 +119,7 @@ public sealed class GelCoreController
             if (_persistence is not null && _persistence.TryLoad(uuid, out float stored))
                 initial = Math.Clamp(stored, 0f, _settings.MaximumEnergy);
 
-            state = new CoreState(initial);
+            state = new CoreState(initial, uuid);
             _cores.Add(playerIndex, state);
         }
 
@@ -126,7 +131,7 @@ public sealed class GelCoreController
         if (_persistence is null)
             return;
 
-        _persistence.Save(GetUuid(playerIndex), state.Energy);
+        _persistence.Save(state.PlayerUuid, state.Energy);
     }
 
     private static string GetUuid(int playerIndex)
