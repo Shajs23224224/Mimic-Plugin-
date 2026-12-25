@@ -29,3 +29,12 @@ Para mantener compatibilidad vanilla/Android se usan proyectiles vanilla existen
 - Probar daño, ownership, sincronización, colisiones y cooldowns en servidor dedicado.
 - Probar con clientes vanilla y Android.
 - No se considera fase cerrada hasta completar estas pruebas. La transformación visual de Fase 1 sigue siendo un requisito previo para el uso real de las habilidades.
+
+## Activación autónoma
+
+- **Esfera gelatinosa:** busca el NPC hostil válido más cercano dentro de `AbilityRangePixels` y dispara automáticamente respetando el cooldown.
+- **Ráfaga de espinas:** se dispara automáticamente cuando un objetivo válido entra a 180 píxeles.
+- **Impacto gelatinoso:** se activa automáticamente en la transición de aire a suelo, respetando el cooldown. El evento de aterrizaje se detecta en el controlador de movimiento.
+- No es necesario ejecutar `/mimic habilidad`; el servidor controla las tres habilidades mientras la sesión Slime está activa.
+
+La esfera apunta al objetivo más cercano; la ráfaga se orienta hacia la dirección actual del jugador. Los proyectiles siguen siendo proxies vanilla. Falta validar API, rendimiento, cooldowns y sincronización en un servidor TShock 6.2.1 real.
