@@ -377,12 +377,17 @@ public sealed class MimicPlugin : TerrariaPlugin
         if (self == null || self.whoAmI < 0 || !_estados.TryGetValue(self.whoAmI, out var estado)) return;
         if (estado.Mimico.InmunidadSangrado)
             self.buffImmune[BuffID.Bleeding] = true;
+        if (estado.Mimico.VolatileGelatin)
+            SetVolatileGelatin(self, true);
         if (estado.Mimico.Vuelo)
             AplicarVuelo(self);
         if (EsFamiliaSlime(estado.Mimico.Id))
         {
             if (estado.FinImpulso > _tick) self.AddBuff(ResolverBuff("Swiftness", BuffID.Swiftness), 2);
-            if (estado.FinGuardia > _tick) EstablecerNoRetroceso(self, true);
+            string variante = VarianteSlime(estado.Mimico.Id);
+            bool pasivaAntiknockback = variante is "spiked_jungle" or "spiked_ice" or "spiked_cave" or "king" or "queen";
+            if ((estado.FinGuardia > _tick || pasivaAntiknockback) && EstaEnSuelo(self))
+                EstablecerNoRetroceso(self, true);
         }
     }
 
