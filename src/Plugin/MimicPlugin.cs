@@ -50,7 +50,7 @@ public sealed class MimicPlugin : TerrariaPlugin
 
         ServerApi.Hooks.GameUpdate.Register(this, OnGameUpdate);
 
-        TShock.Log.ConsoleInfo("[Mimic] Núcleo cargado. Especies registradas: {0}. Movimiento gelatinoso: preparado; adaptador visual: proxy Slime habilitado.",
+        TShock.Log.ConsoleInfo("[Mimic] Núcleo cargado. Especies registradas: {0}. Movimiento gelatinoso: preparado; atuendo vanity Rey Slime + Espectral bloqueado.",
             _species.All.Count);
     }
 
