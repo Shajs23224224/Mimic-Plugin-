@@ -1,24 +1,25 @@
-# Fase 6 — Adaptador visual Slime y acceso de jugador
+# Fase 7 — Atuendo vanity bloqueado
 
-## Problemas corregidos
-- El adaptador anterior declaraba `IsReady = false` y rechazaba todas las transformaciones.
-- El comando se registraba con `mimic.use`, un permiso que podía no estar asignado al grupo normal del jugador.
+## Cambio de diseño
+Se elimina por completo el NPC Blue Slime que se utilizaba como proxy visual. La transformación ya no crea, mueve ni sincroniza un NPC adicional y tampoco aplica invisibilidad al jugador.
 
-## Implementación
-- Crea un NPC Blue Slime amistoso como proxy visual server-side.
-- Mantiene al proxy alineado con la posición y velocidad del jugador.
-- Aplica invisibilidad al avatar original mientras la transformación está activa.
-- Sincroniza el NPC periódicamente con clientes vanilla.
-- Al revertir, morir o desconectarse, elimina el proxy y restaura la invisibilidad previa.
-- Registra `/mimic` sin permiso administrativo: no requiere `/sudo`.
+## Apariencia aplicada
+En las ranuras sociales/vanity del jugador real:
+- Cabeza: Máscara Rey Slime (ID 2493).
+- Torso: Vestido Espectral / Spectre Robe (ID 1504).
+- Piernas: Pantalones Espectrales / Spectre Pants (ID 1505).
 
-## Pruebas obligatorias antes de fusionar
+Las piezas se fuerzan desde el servidor durante la sesión activa. El equipo de combate real, accesorios e inventario no se sustituyen. Al revertir, se restauran las tres piezas vanity que el jugador tenía antes de transformarse.
+
+## Habilidades
+Se conservan los controladores de movimiento gelatinoso y combate autónomo existentes: esfera gelatinosa, ráfaga de espinas e impacto al aterrizar. La clonación y el núcleo de energía siguen ligados a la sesión SLIME_001.
+
+## Pruebas pendientes
 1. Compilar Release contra TShock 6.2.1 / Terraria 1.4.5.8.
-2. Transformar y revertir desde una cuenta normal, sin permisos administrativos.
-3. Verificar la representación en Android y en un segundo cliente vanilla.
-4. Confirmar que el jugador original no se ve detrás del proxy.
-5. Verificar que el NPC desaparece al revertir, morir, desconectarse o reiniciar el plugin.
-6. Confirmar que una invisibilidad previa del jugador se restaura correctamente.
+2. Verificar que se ven las tres piezas en cliente Android y vanilla.
+3. Intentar quitar/cambiar las piezas durante la transformación y comprobar que el servidor las repone.
+4. Revertir y comprobar que se restaura el vanity anterior.
+5. Confirmar que no aparece ningún NPC adicional al transformarse.
+6. Probar las habilidades autónomas y los clones en servidor real.
 
-## Límites conocidos
-El proxy usa la apariencia estándar de Blue Slime; no es una sustitución de textura del sprite del jugador. Las deformaciones squash/stretch todavía no se representan gráficamente. Esta fase no debe considerarse validada hasta superar las pruebas de servidor.
+No se declara validado en juego hasta superar estas pruebas.
