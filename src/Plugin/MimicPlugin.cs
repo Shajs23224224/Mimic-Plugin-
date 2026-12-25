@@ -45,12 +45,12 @@ public sealed class MimicPlugin : TerrariaPlugin
         _slimeCombat = new SlimeCombatController(core: _gelCore);
         _slimeMovement.Landed += OnSlimeLanded;
         var handler = new MimicCommand(_species, _transformations, _slimeCombat, _gelCore, _slimeClones);
-        _command = new Command("mimic.use", handler.Handle, "mimic");
+        _command = new Command(string.Empty, handler.Handle, "mimic");
         global::TShockAPI.Commands.ChatCommands.Add(_command);
 
         ServerApi.Hooks.GameUpdate.Register(this, OnGameUpdate);
 
-        TShock.Log.ConsoleInfo("[Mimic] Núcleo cargado. Especies registradas: {0}. Movimiento gelatinoso: preparado; adaptador visual: pendiente.",
+        TShock.Log.ConsoleInfo("[Mimic] Núcleo cargado. Especies registradas: {0}. Movimiento gelatinoso: preparado; adaptador visual: proxy Slime habilitado.",
             _species.All.Count);
     }
 
@@ -60,6 +60,7 @@ public sealed class MimicPlugin : TerrariaPlugin
             return;
 
         _transformations.PruneInactiveSessions();
+        _transformations.UpdateVisuals();
         IReadOnlyCollection<TransformationSession> sessions = _transformations.ActiveSessions;
         _slimeMovement.Update(sessions);
         _gelCore?.Update(sessions);
